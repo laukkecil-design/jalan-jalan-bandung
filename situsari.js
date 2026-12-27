@@ -4,10 +4,10 @@
   const OX = 2097.6, OZ = 4582.6, RY = 3.0057, SN = Math.sin(RY), CN = Math.cos(RY), kota = (x, z) => [OX + x * CN + z * SN, OZ - x * SN + z * CN], sini = (X, Z) => [(X - OX) * CN - (Z - OZ) * SN, (X - OX) * SN + (Z - OZ) * CN], J = fn => at(OX, OZ, RY, fn);
   const dalam = (X, Z, x0, x1, z0, z1) => { const q = sini(X, Z); return q[0] > x0 && q[0] < x1 && q[1] > z0 && q[1] < z1; };
   // ---------- data petak: rumah buatan di kaveling kosong dihapus, rumah dalam video dibangun sendiri ----------
-  const HAPUS = { '13,30': [66, 67], '14,30': [65, 68] }, BANGUN = { '13,30': [46, 33, 34, 35] };
-  for (let x = -9; x < 60; x += 6) { const q = kota(x, 0); KEEP.push([q[0], q[1], 8.5]); }
+  const HAPUS = { '13,30': [66, 67], '14,30': [65, 68] }, BANGUN = { '13,30': [46, 33, 34, 35, 36, 45] };
+  for (let x = -9; x < 60; x += 6) { const q = kota(x, 0); KEEP.push([q[0], q[1], 8.5]); } for (const [x, z] of [[66, -1], [68, -6], [68, 3]]) { const q = kota(x, z); KEEP.push([q[0], q[1], 5]); }
   for (const e of EDGE) if (/Situ ?Sari/i.test(e.n || '')) e.jk = 0; // aspal, bukan paving
-  const k0 = khas; khas = function (c, b) { const n = c.d.b.indexOf(b); if (HAPUS[c.k]?.includes(n) || BANGUN[c.k]?.includes(n)) { b[0] = 6; b[2] = b[3] = 0; b[4] = -1; b.u = null; b.ganti = 1; b.kh = null; return; } if (c.k === '13,30' && n === 45 && !b.st) { b.st = 1; b[0] = 0; b[1] = 72; b.kol = '#e9e8e3'; b.gy = 0; b.at = '#5d5a57'; b.rt = 1; } if (c.k === '13,30' && n === 36 && !b.st) { b.st = 1; b[0] = 0; b[1] = 92; b.kol = '#d3d6d8'; b.gy = 0; b.at = '#9a3f33'; b.rt = 1; } k0(c, b); };
+  const k0 = khas; khas = function (c, b) { const n = c.d.b.indexOf(b); if (HAPUS[c.k]?.includes(n) || BANGUN[c.k]?.includes(n)) { b[0] = 6; b[2] = b[3] = 0; b[4] = -1; b.u = null; b.ganti = 1; b.kh = null; return; } if (c.k === '13,30' && [37, 38, 40, 41, 29, 5, 6, 9].includes(n) && !b.st) { b.st = 1; b[0] = 0; b[1] = n === 40 || n === 38 ? 36 : n < 10 ? 62 : 40; b.kol = n === 29 ? '#e3d9c6' : '#dfdcd2'; b.gy = 0; b.at = '#a3483a'; b.rt = 1; } k0(c, b); };
   const c0 = cell; cell = function (k) { const d = CELLS[k]; if (d && (k === '13,30' || k === '14,30') && !d.sts && siap(k)) { d.sts = 1; const [i, j] = k.split(',').map(Number); if (d.h) d.h = d.h.filter(h => !dalam(i * CS + h[0] / 10, j * CS + h[1] / 10, -11.5, 57, -21, 8)); } return c0(k); };
   // rumah lain di komplek ini: gaya dan warna seperti deret rumah di video, tanpa warung berwarna menyala
   const KOMP = (x, z) => x > 1985 && x < 2262 && z > 4345 && z < 4645, WN = ['#e6e4de', '#dcdedd', '#e9e2d0', '#a9bccd', '#cfd2d1', '#eae7dc', '#d8c3b2'], GY = [5, 5, 0, 2, 19, 5, 22, 0], g0 = gayaRumah; gayaRumah = function (b, c, H, wd, x, z) { return KOMP(x, z) ? GY[Math.floor(H01(c, b, 11) * GY.length)] : g0(b, c, H, wd, x, z); };
@@ -111,10 +111,60 @@
   }
   function rincianUtara() {
     for (let x = 2.9; x < 22; x += 2.72) { for (const y of [1.45, 2.05]) B(x + .36, x + 2.72, y - .02, y + .02, 3.33, 3.37, '#f2efe6'); for (let i = 1; i < 11; i++) { const a = x + .36 + i * .215; B(a - .016, a + .016, 1.2, 2.05 + Math.sin(i / 11 * PI) * .22, 3.335, 3.365, '#f2efe6'); } tajukJ = 1; for (let i = 0; i < 3; i++) crown(x + .7 + i * .68, 1.32, 3.18, .24 + hash(x * 3 | 0, i) * .12, ['#5f8a3a', '#7a9c46', '#4f7436'][i], LEMAH.on ? 3 : 6, .8); if (hash(x * 5 | 0, 2) < .5) for (let i = 0; i < 7; i++) put(G.box, i % 2 ? '#9aa84e' : '#5f8240', x + 1.6 + Math.cos(i) * .1, 1.7, 3.3 + Math.sin(i) * .08, .06, 1, .03, 'solid', i, 0, (i - 3) * .09); }
+    for (let x = 2.9; x < 22; x += 2.72) { B(x + .36, x + 2.72, 1.8, 1.83, 3.33, 3.37, '#f2efe6'); if (!LEMAH.on) for (let i = 0; i < 6; i++) for (const g of [-1, 1]) put(G.box, '#ece9df', x + .56 + i * .39, 1.93, 3.35, .33, .02, .02, 'solid', 0, 0, g * .6); } // panel silang
+    for (const [a, b, h] of [[3.3, 5.5, 1.25], [14.3, 15.6, 1], [20, 21.2, .9]]) { const n = LEMAH.on ? 9 : 20; for (let i = 0; i < n; i++) put(G.box, ['#a7ad4a', '#7f9440', '#c2bd5c', '#6b8438'][i % 4], a + (b - a) * hash(i, 51), 1.18 + h * .45, 3.12 + hash(i, 52) * .14, .07, h * (.8 + .4 * hash(i, 53)), .02, 'solid', hash(i, 54) * 3, 0, (hash(i, 55) - .5) * .5); } // lidah mertua
+    for (let x = 25.2; x < 37; x += 2.65) for (let i = 0; i < 9; i++) { const u = x + .3 + i * .26; bar([u, 1.8, 3.3], [u - .05, 2.1, 3.24], .014, '#d2762c'); bar([u - .05, 2.1, 3.24], [u + .06, 2.28, 3.1], .012, '#e0862f'); } // duri lengkung oranye
     for (let x = 25.2; x < 37; x += 2.65) { for (const y of [.85, 1.7]) B(x + .2, x + 2.45, y - .02, y + .02, 3.28, 3.32, '#25282a'); for (let i = 1; i < 15; i++) B(x + .2 + i * .15 - .013, x + .2 + i * .15 + .013, .75, 1.8, 3.285, 3.315, '#25282a'); tajukJ = 1; for (let i = 0; i < 2; i++) crown(x + .9 + i * .7, .5, 2.92, .3, i ? '#6d9440' : '#55803a', LEMAH.on ? 3 : 6, .8); }
     pot(25.6, 2.75, .2, '#a5402c', '#a9b84a', .6); pot(26.3, 2.8, .17, '#a5402c', '#5f8a3a', .5); rumputLiar(2, 38, 2.62, 3.05, LEMAH.on ? 18 : 48, .16);
   }
-  const POHONU = [[3.5, 5.7, .98], [7, 6.2, .9], [10.6, 4.5, .78], [14.2, 4.3, .74], [18, 4.1, .7], [22.6, 4.4, .82], [31.5, 4.4, .5]];
+  const POHONU = [[4.2, 5, .86], [8, 5.2, .98], [11.6, 5, .9], [15.4, 4.9, .84], [19.2, 4.8, .8], [23, 4.7, .76], [31.5, 4.4, .5]];
+  // tajuk pohon di atas pagar menyatu jadi dinding daun: lapis dalam gelap, lapis luar terang, menjulur ke arah jalan
+  const tinggiDaun = x => 6.5 - Math.max(0, x - 9) * .1 + Math.sin(x * 1.3) * .35 + Math.sin(x * .47 + 1) * .3;
+  function dindingDaun(det) {
+    tajukJ = 1; const dx = det ? .82 : 1.9, W = ['#456f2b', '#568331', '#3b6126', '#6b983a', '#4c762e']; let i = 0;
+    for (let x = 2.9; x < 25; x += dx) { const H = tinggiDaun(x); for (let y = 2.75; y < H; y += det ? .8 : 1.5) for (const z of det ? [3.75, 5] : [4.3]) { i++; const q = hash(i, 71), t = (y - 2.4) / (H - 2.4), m = 1 - .45 * t * t; crown(x + (q - .5) * .5, y + (hash(i, 72) - .5) * .4, 5 - (5 - z) * m + (hash(i, 73) - .5) * .4, det ? .74 + q * .3 : 1.35, z > 4.5 ? '#2f4a22' : W[i % 5], det ? LEMAH.on ? 5 : 11 : 7, .85); } }
+    if (det) for (let j = 0; j < 9; j++) crown(3.5 + hash(j, 81) * 20, 2.9 + hash(j, 82) * 2.4, 3.35, .34, j % 3 ? '#9dbb52' : '#8c6a3c', 5, .8); // pucuk muda dan daun tua
+  }
+  // rumah putih di balik pohon: atap pelana curam menghadap jalan, deret jendela kecil di dinding segitiganya
+  function rumahPutih() {
+    const x0 = 8.4, x1 = 21.6, xm = 15, zf = 6.9, zb = 18.4, e = 5.2, t = 11.7, P = '#f6f6f3'; B(x0, x1, 0, e, zf, zb, P, 'wall'); solid(xm, (zf + zb) / 2, x1 - x0, zb - zf, 9); tri([x1, e, zf, x0, e, zf, xm, t, zf], P, 'wall'); tri([x0, e, zb, x1, e, zb, xm, t, zb], P, 'wall');
+    const L = Math.hypot(xm - x0, t - e), sd = Math.atan2(t - e, xm - x0); for (const g of [-1, 1]) { const cx = (g < 0 ? x0 + xm : x1 + xm) / 2 + g * .28, cy = (e + t) / 2 - .05; put(G.box, '#6a5a52', cx, cy + .12, (zf + zb) / 2 - .1, L + .8, .14, zb - zf + 1.5, 'genteng' in MAT ? 'genteng' : 'solid', 0, 0, -g * sd); put(G.box, '#f2f1ec', cx, cy - .02, zf - .72, L + .85, .3, .07, 'solid', 0, 0, -g * sd); put(G.box, '#d9d8d2', cx, cy, zf - .36, L + .7, .05, .7, 'solid', 0, 0, -g * sd); }
+    for (let i = 0; i < 5; i++) { const x = 12.8 + i * 1.1, y = 8.1; B(x - .3, x + .3, y, y + .62, zf - .03, zf - .01, '#8d9291'); for (let k = 0; k < 4; k++) B(x - .28, x + .28, y + .07 + k * .14, y + .13 + k * .14, zf - .06, zf - .02, '#e4e5e1'); }
+    for (const x of [10.6, 14, 17.6]) { B(x - .75, x + .75, 3.1, 4.4, zf - .04, zf - .01, '#5f6a6e'); for (const q of [-.75, 0, .72]) B(x + q - .03, x + q + .06, 3.1, 4.4, zf - .08, zf - .02, '#efeee9'); }
+  }
+  // ---------- gedung tiga lantai di ujung jalan, tepat di belokan ----------
+  // sumbu gedung: u = meter dari kiri ke kanan muka gedung, w = meter ke arah jalan; miring sedikit mengikuti belokan
+  const UJ = .14, diUjung = fn => at(70.05, -7.55, -(PI / 2 + UJ), fn), COR = 'cor' in MAT ? 'cor' : 'wall';
+  function gedungUjung() {
+    const P = '#c9d1d8', S = '#988c7b', S2 = '#7a7067', H_ = '#24272a';
+    B(0, 4.9, 0, 6.4, -9, 0, P, 'wall'); B(0, 4, 6.4, 8.8, -9, 0, P, 'wall'); B(-1.9, 0, 0, 8.6, -9, -3, '#b9c2ca', 'wall'); // sisi kiri putih kebiruan
+    B(4.9, 9, 2.6, 6.4, -9, 0, S, COR); B(4.9, 6.3, 0, 2.6, -9, -.05, S2, COR); B(6.3, 9, 0, 2.6, -9, -3.4, '#3b3a38', 'wall'); // sisi kanan semen polos, kolong gelap
+    B(4, 9, 6.4, 8.8, -9, -1.9, '#34373a', 'wall'); B(4, 9, 8.7, 8.86, -1.9, .1, '#54504b'); B(3.95, 9, 6.36, 7.55, -.05, .04, H_); B(4, 9, 6.36, 6.42, -1.9, 0, '#4b4844');
+    B(9, 10.7, 0, 10.1, -3.2, .22, S2, COR); B(8.95, 10.75, 10.1, 10.2, -3.25, .27, '#5e564f'); // menara tangga
+    B(4.6, 11, 0, 10.3, -11, -4, '#8b8984', COR); tri([4.6, 10.3, -4, 11, 10.3, -4, 7.6, 11.9, -4], '#8b8984', COR); tri([11, 10.3, -11, 4.6, 10.3, -11, 7.6, 11.9, -11], '#8b8984', COR);
+    for (const [a, b] of [[4.6, 7.6], [11, 7.6]]) { const L = Math.hypot(b - a, 1.6); put(G.box, '#6e6862', (a + b) / 2, 11.16, -7.5, L + .25, .1, 7.4, 'seng', 0, 0, Math.atan2(1.6, Math.abs(b - a)) * (a < b ? 1 : -1)); } // dinding segitiga di belakang
+    B(7.7, 9.3, 8.86, 9.75, -2.6, -.35, '#c06a45', 'bata' in MAT ? 'bata' : 'wall'); hip(3.4, 8.8, -4.4, 11.2, 2.5, 9.3, '#a83e35', 0); B(-2.2, 9, 8.62, 8.8, .2, .27, '#8d3a30');
+    cyl(9.75, 10.2, -1.1, .55, .55, .75, '#e4522e', 14); cyl(9.75, 10.95, -1.1, .2, .55, .2, '#d94a28', 14); cyl(9.75, 11.15, -1.1, .16, .2, .5, '#5d7382', 10);
+    B(-1.9, 10.9, .02, .07, 0, 2, '#9d988e', COR); solid(4.4, -5, 12.8, 10, 10); solid(9.85, -1.5, 1.7, 3.5, 10); solid(5.6, -.5, 1.5, 1.2, 10);
+    B(6.5, 13, 2.95, 3.02, .1, 2.1, '#8a8378', 'seng'); for (const u of [6.6, 10, 12.9]) B(u - .04, u + .04, 0, 2.95, 1.95, 2.05, '#5b5e5f'); // kanopi seng
+    B(-1.9, 2.1, 0, 1.5, 1.72, 1.9, '#e3e2dc', 'wall'); solid(.1, 1.8, 4, .25, 2.6); solid(3.65, 1.8, 3.1, .2, 2.6); solid(8.65, 1.75, 2.6, .2, 2.6); B(10, 13.2, 0, 1.3, 1.7, 1.9, '#b9b3a5', 'wall'); solid(11.6, 1.8, 3.2, .25, 2.6);
+  }
+  function rincianUjung() {
+    const PT = '#f0f0ec', H_ = '#24272a';
+    for (let u = 4.1; u < 9; u += .17) B(u, u + .05, 6.45, 7.5, .04, .07, '#3a3e42'); for (const u of [4.02, 6.5, 8.92]) B(u - .05, u + .05, 7.5, 8.7, -.05, .05, '#3a3d40'); B(4, 9, 8.05, 8.1, -.02, .02, '#45484b'); // balkon gelap
+    B(-1.75, -.2, 5.9, 7.9, -2.99, -2.95, '#3c5a78'); for (let u = -1.8; u < 0; u += .2) B(u, u + .03, 5.3, 6.2, -2.3, -2.27, '#e4e6e6'); B(-1.9, 0, 5.2, 5.3, -3, -2.2, '#d5d9dc'); // balkon samping berjendela biru
+    put(G.box, '#a9adad', 2.7, 5.15, .42, 2.3, .04, .95, 'seng', 0, .32); for (const u of [1.7, 3.6]) bar([u, 4.6, 0], [u, 5, .75], .02, '#6f7375'); B(1.8, 3.4, 3.9, 4.9, .005, .02, '#56636b'); B(2.57, 2.63, 3.9, 4.9, .02, .04, PT);
+    for (const [u, y] of [[3.95, 4.25], [4.45, 4.25], [3.95, 3.7], [4.45, 3.7]]) { B(u - .18, u + .18, y, y + .36, .005, .03, '#4d585f'); B(u - .2, u + .2, y - .04, y, 0, .06, PT); }
+    B(6.65, 7.3, 3.6, 4.25, .005, .05, '#e6e2d4'); B(6.75, 7.2, 3.7, 4.15, .05, .06, '#3b4348'); for (const [u, a, b, c] of [[8.55, 2.6, 5.4, '#dcd9cf'], [10.35, 0, 9.4, '#a5a19a'], [3.3, 0, 8.6, '#dfe3e6']]) cyl(u, a, u > 9 ? .28 : .06, .045, .045, b - a, c, 7); // pipa
+    for (let i = 0; i < 5; i++) put(G.box, ['#867b6c', '#a39888', '#7e7466'][i % 3], 5.3 + hash(i, 5) * 3.2, 3 + hash(i, 6) * 3, .004, .5 + hash(i, 7) * .9, .3 + hash(i, 8) * .9, .006, COR); // bercak semen
+    // gerbang putih tinggi dan gerbang rendah berpola wajik
+    for (const u of [2.15, 3.65, 5.15]) B(u - .06, u + .06, 0, 2.55, 1.74, 1.86, PT); for (const y of [.12, 1.05, 1.9, 2.45]) B(2.15, 5.15, y - .03, y + .03, 1.77, 1.83, PT); for (let u = 2.35; u < 5.1; u += .2) B(u, u + .025, .1, 2.45, 1.79, 1.815, PT);
+    for (const y of [.12, 1.42]) B(7.4, 9.9, y - .035, y + .035, 1.72, 1.78, PT); for (const u of [7.4, 8.65, 9.9]) B(u - .04, u + .04, .05, 1.5, 1.71, 1.79, PT); for (let u = 7.4; u < 9.85; u += .25) for (let y = .12; y < 1.35; y += .26) for (const g of [-1, 1]) put(G.box, PT, u + .125, y + .13, 1.75, .36, .022, .02, 'solid', 0, 0, g * .8);
+    bar([6.35, 0, 2.15], [7.35, 8.2, 1.9], .1, '#6e645a'); B(7, 7.6, 7.5, 7.56, 1.86, 1.94, '#4a4d4f'); solid(6.4, 2.15, .3, .3, 7); // tiang miring
+    tajukJ = 1; const n = LEMAH.on ? 5 : 11; for (const [u, y, w, q, c] of [[3.1, 2.7, 1.1, .7, '#7f9a72'], [3.6, 3.3, 1, .6, '#8ca67c'], [2.6, 3.4, 1.1, .5, '#7f9a72'], [10.6, 1.6, 2, .7, '#5f8d36'], [11.5, 1.9, 2, .8, '#73a03e'], [12.4, 1.7, 2.1, .8, '#558033'], [12, 2.7, 1.9, .7, '#6a9839'], [13, 2.5, 2, .7, '#4f7a30']]) crown(u, y, w, q, c, n, .85); bar([3.1, 0, 1.1], [3.1, 2.7, 1.1], .05, '#7a6a55');
+  }
+  // cermin cembung di tikungan
+  const cermin = (x, z) => { cyl(x, 0, z, .035, .04, 2.6, '#d9d6cc', 8); solid(x, z, .15, .15, 2.6); at(x, z, 1.15, () => { cyl(0, 2.75, 0, .43, .43, .08, '#c9b98f', 18, 'solid', PI / 2 - .1); cyl(0, 2.75, .05, .38, .38, .05, '#aebfca', 18, 'chrome', PI / 2 - .1); }); };
   const lampuPJU = x => { cyl(x, 0, 2.8, .065, .09, 5.6, '#8f979c', 10); cyl(x, 0, 2.8, .13, .15, .35, '#7f878b', 10); bar([x, 5.55, 2.8], [x, 5.95, 2.45], .05, '#8f979c'); bar([x, 5.95, 2.45], [x, 6.05, 1.5], .042, '#8f979c'); B(x - .13, x + .13, 5.98, 6.07, .85, 1.5, '#767e83'); B(x - .1, x + .1, 5.96, 5.98, .9, 1.42, '#f4f0dc', 'glow'); solid(x, 2.8, .2, .2, 5); };
   // tiang besi berkarat dan untaian kabel yang ramai di sisi rumah
   const TIANG = [[-13.5, -3.6, 7.6], [27.15, -2.85, 8.3], [54, -2.9, 7.8]];
@@ -139,10 +189,11 @@
   const pasang = (x, z, fn) => { const q = kota(x, z); lm(q[0], q[1], () => J(fn)); };
   pasang(10, -10, () => { UNIT.forEach(badanRumah); rumahBiru(); kanopiTimur(); solid(14.4, -3.08, 9.7, .2, 3.4); solid(21.85, -3, 4.1, .2, 3.4); solid(26.5, -2.95, 1, .15, 3.4); solid(31, -3.13, 4.6, .16, 3.4); /* setinggi kanopi, supaya kamera tidak masuk ke kolong kanopi */ });
   pasang(30, -10, () => { rumahLengkung(); rumahMerah(40.1, 47.7, -3.35, '#e2ded2', '#9c3f30', 0); rumahMerah(48.8, 55.8, -3.9, '#dcd3c4', '#a8493a', 1); });
-  pasang(-1, -8, dasarLot); pasang(12, 0, () => { lantaiDepan(); temokBatu(); tiangListrik(); lampuPJU(12.6); lampuPJU(37.4); });
+  pasang(-1, -8, dasarLot); pasang(12, 0, () => { lantaiDepan(); temokBatu(); tiangListrik(); lampuPJU(12.6); lampuPJU(37.4); at(53, .9, -.05, () => lampuPJU(0)); });
+  pasang(15, 12, rumahPutih); pasang(74, -2, () => diUjung(gedungUjung));
   const pp = pohonPetak; pohonPetak = function (c, s, det) {
     pp(c, s, det); if (c.k !== '13,30') return;
-    s.push(() => J(() => { for (const [x, z, k] of POHON.concat(POHONU)) { const h = z < 0 ? tanahLot(x, z) : 0; at(x, z, x, () => { if (det) { PERAWAKAN.tanjung(k, 0, 1, z < 0 ? '#4c6f2e' : '#5b8036'); tajukJ = 1; } else { const w = LEAF[Math.abs(x | 0) % 4]; cyl(0, 0, 0, .1, .17, 2.7 * k, '#8d7b68', 6); crown(.4, 4 * k, 0, 1.7 * k, w, 8, .85); crown(-.5, 4.4 * k, .5, 1.5 * k, w, 6, .85); crown(0, 5.4 * k, -.3, 1.3 * k, w, 6, .85); } }, h); if (det) solid(x, z, .35, .35, 3); } }));
-    if (!det) return; for (const f of [() => UNIT.forEach(rincianRumah), pagarBiru, () => mobilBiru(24.93, -5.75), pagarTimur, () => { pohonHalaman(13.9, -4.3, 1); pohonHalaman(19.2, -4.1, 1); }, pagarLengkung, () => { pagarMerah(40.1, 47.7, -3.35, 0); pagarMerah(48.8, 55.8, -3.9, 1); }, isiLot, rincianUtara, barangTepi, kabel]) s.push(() => J(f));
+    s.push(() => J(() => { for (const [x, z, k] of POHON.concat(POHONU)) { const h = z < 0 ? tanahLot(x, z) : 0; at(x, z, x, () => { if (det) { PERAWAKAN.tanjung(k, 0, 1, z < 0 ? '#4c6f2e' : '#5b8036'); tajukJ = 1; } else { const w = LEAF[Math.abs(x | 0) % 4]; cyl(0, 0, 0, .1, .17, 2.7 * k, '#8d7b68', 6); crown(.4, 4 * k, 0, 1.7 * k, w, 8, .85); crown(-.5, 4.4 * k, .5, 1.5 * k, w, 6, .85); crown(0, 5.4 * k, -.3, 1.3 * k, w, 6, .85); } }, h); if (det) solid(x, z, .35, .35, 3); } dindingDaun(det); for (const [x, z, k] of [[71.5, 7.4, 1.05], [75.5, 8.6, 1.15]]) at(x, z, x, () => { tajukJ = 1; if (det) PERAWAKAN.tanjung(k, 0, 1, '#42652c'); else crown(0, 4.8 * k, 0, 2 * k, '#42652c', 12, .95); }); }));
+    if (!det) return; for (const f of [() => UNIT.forEach(rincianRumah), pagarBiru, () => mobilBiru(24.93, -5.75), pagarTimur, () => { pohonHalaman(13.9, -4.3, 1); pohonHalaman(19.2, -4.1, 1); }, pagarLengkung, () => { pagarMerah(40.1, 47.7, -3.35, 0); pagarMerah(48.8, 55.8, -3.9, 1); }, isiLot, rincianUtara, barangTepi, kabel, () => diUjung(rincianUjung), () => cermin(57.6, -3.2)]) s.push(() => J(f));
   };
 }
