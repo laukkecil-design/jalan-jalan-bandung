@@ -55,6 +55,7 @@ STOPS.push(['TMB Elang', -4429.4, 513.2, -0.37, 'T', '1, 2'], ['TMB Plaza Telkom
 const jns = s => !s[4] ? 0 : s[4] === 'T' ? 2 : 1;
 // halte yang tergeser pelebaran jalan, dikembalikan ke trotoar
 for (const [n, x, z, a] of [["Pusdai", 1652.28, -613.75, 0.02], ["Pasar Baru", -715.46, 1169.97, -1.58], ["Elang", -4011.99, 1202.39, 2.96], ["BRT Bundaran Cibereum", -3943.42, 1212.84, 3.02]]) { const s = STOPS.find(s => s[0] === n && !s[6]); if (s) { s[1] = x; s[2] = z; s[3] = a; } }
+for (const n in MAP.hl || {}) { const s = STOPS.find(s => s[0] === n && !s[6]); if (s) [s[1], s[2]] = MAP.hl[n]; } // ikut tepi jalan yang digeser alat/lebar.py
 const TENGAH = STOPS.filter(s => s[6]); // peron di tengah jalan; [6] = jarak ke tepi jalan di depan dan di belakang
 const TIPE = { A: 'tipe A, di sisi kiri jalan satu arah', B: 'tipe B, di median kiri jalan satu arah', C: 'tipe C, di median kanan jalan satu arah', D: 'tipe D, di kedua sisi jalan dua arah', E: 'tipe E, di sisi jalan dengan dua lajur bus', F: 'tipe F, di sisi jalan dengan tiga lajur', S: 'shelter besar di luar koridor khusus', O: 'halte di luar koridor khusus' };
 const BIKES = [0, 1, 2, 3].map(i => MAP.pt['k' + i]);
