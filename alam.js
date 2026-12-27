@@ -51,7 +51,7 @@ vec3 gc=mix(vec3(.205,.198,.183),vec3(.262,.254,.236),g2);gc=mix(gc,vec3(.175,.1
 }
 // ---------- Taman ----------
 function isiTaman(c, l) {
-  for (const [a, b, deg, k] of l) { const x = c.ox + a / 10, z = c.oz + b / 10, r = deg * PI / 180; if (lapang(x, z) || KEEP.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2]) || (k === 1 && z < -1733 && z > -1824 && Math.abs(Math.abs(x + 68) - 6.1) < 3) || (k === 1 && diJalan(x, z, 1.6))) continue; at(x, z, r, () => {
+  for (const [a, b, deg, k] of l) { const x = c.ox + a / 10, z = c.oz + b / 10, r = deg * PI / 180; if (lapang(x, z) || JALURB(x, z) || KEEP.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2]) || (k === 1 && z < -1733 && z > -1824 && Math.abs(Math.abs(x + 68) - 6.1) < 3) || (k === 1 && diJalan(x, z, 1.6))) continue; at(x, z, r, () => {
     if (k === 0) { bench(0, 0, 0); if (rnd() < .45) at(0, 0, 0, () => stander(rnd(-.5, .5), .1, 0, .5)); }
     else if (k === 1) { box(0, 0, 0, 2.6, .22, 1.1, '#8f8a7e', 'stone'); const w = ['#c9385a', '#e2a12c', '#d9d3e6', '#c4562f'][Math.floor(hash(a, b) * 4)]; for (const u of [-.85, 0, .85]) crown(u, .32, 0, .42, u ? w : '#5d7a38', Math.round(10 * LITE), .6); solid(0, 0, 2.4, .9, .8); }
     else if (k === 2) { cyl(0, 0, 0, .05, .08, 3.1, '#1b2426', 8); put(G.ballLo, '#fff4d6', 0, 3.25, 0, .19, .19, .19, 'glow'); }

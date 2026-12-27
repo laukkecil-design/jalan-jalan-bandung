@@ -30,7 +30,7 @@ function itbGate() {
       for (let i = 0; i < 10; i++) { const z = .2 - i * 2.5, h = i < 3 ? 4.5 : 3.5; pilar(s * 9.8, z, h, i < 2 ? 1 : .7); pilar(s * 12.7, z, h, i < 2 ? 1 : .7); box(s * 11.25, h, z, 4.2, .28, .3, K, 'solid'); if (i < 5) rimbun(s * (11.2 + (i % 2) * .5), h + 1.1 - i * .12, z, 2.5 - i * .22, 1.1 - i * .14); else if (i % 2) rimbun(s * 11.2, h + .5, z, 1.5, .4); }
       for (const x of [9.8, 12.7]) { box(s * x, 4.4, -2.1, .36, .4, 6.4, K, 'solid'); box(s * x, 3.4, -13.6, .36, .36, 18.4, K, 'solid'); }
       rimbun(s * 14.4, 4.9, -.6, 2.5, 1.2); rimbun(s * 9.6, 6.5, -1.2, 2, 1.25); rimbun(s * 12.6, 7, -1.6, 2.2, 1.3); rimbun(s * 15.4, 3.2, .3, 1.7, .9);
-      for (let i = 0; i < 6; i++) { cyl(s * (10.2 + i * .85), 0, 5.4, .11, .13, 1.05, '#34322f', 8); solid(s * (10.2 + i * .85), 5.4, .3, .3, 1.1); }
+      for (let i = 0; i < 6; i++) { cyl(s * (10.2 + i * .85), 0, 5.4, .1, .17, .62, '#2f62a8', 12, 'solid'); cyl(s * (10.2 + i * .85), .62, 5.4, .085, .1, .42, '#8d969b', 12, 'solid'); cyl(s * (10.2 + i * .85), 1.04, 5.4, .1, .1, .07, '#2f62a8', 12, 'solid'); cyl(s * (10.2 + i * .85), .42, 5.55, .075, .075, .03, '#f1f1ee', 14, 'solid', PI / 2); solid(s * (10.2 + i * .85), 5.4, .3, .3, 1.1); }
     }
     /* papan kuning petunjuk di pilar kiri, papan nama kampus rendah di taman kanan */
     cyl(-8.9, 0, 1.9, .05, .05, 1.7, '#8a8f92', 8); box(-8.9, 1.15, 1.95, 1, .55, .05, '#e2a92a', 'solid'); sign('KAMPUS GANESHA', -8.9, 1.25, 1.99, .92, .3, '#e2a92a', '#23272a');

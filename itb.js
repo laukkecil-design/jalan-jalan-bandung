@@ -39,7 +39,7 @@ function tuguSoekarno() { at(-69.2, -1714.5, 0, () => { cyl(0, 0, 0, 3.6, 3.8, .
   for (const s of [-1, 1]) for (let i = 0; i < 5; i++) crown(s * (1.5 + (i % 3) * .8), .5, 3.5 + (i >> 1) * .7, .75, i % 2 ? '#7d9c3f' : '#5f8a35', Math.round(12 * LITE), .8); }); }
 // air mancur kolam Indonesia Tenggelam: semburan tegak 3 meter lebih dengan butiran yang jatuh melebar
 function mancurIntel() { at(-68, -1784.5, 0, () => { cyl(0, .6, 0, .05, .13, 4.2, '#f2fafc', 8, 'solid'); for (let i = 0; i < 26; i++) { const a = i * 2.4, q = .12 + (i % 7) * .11, y = 4.7 - q * q * 3.4 - (i % 3) * .16; put(G.blob, '#ffffff', Math.cos(a) * q, y, Math.sin(a) * q, .06, .12, .06, 'glow'); } cyl(0, .64, 0, .9, .9, .02, '#dff1f0', 20, 'paint'); }); }
-lm(-176.5, -1849, kacaBiru); lm(-176.5, -1840, lantaiLabtekXI); lm(-69.5, -1849.6, () => titikGaung(), 7); lm(-69.2, -1714.5, tuguSoekarno, 4); lm(-68, -1784.6, mancurIntel);
+lm(-176.5, -1849, kacaBiru); lm(-176.5, -1840, lantaiLabtekXI); lm(-69.5, -1849.6, () => titikGaung(), 7);
 lm(-68, -1784.5, () => plazaWidya());
 // Sunken Court: lantai bata terang, deretan toko di balik dinding, bak tanaman, dan bangku bertingkat
 function sunkenCourt() { const x0 = -83, x1 = -56.5, z0 = -2034, z1 = -1980; at((x0 + x1) / 2, (z0 + z1) / 2, 0, () => { const w = x1 - x0, l = z1 - z0; box(0, 0, 0, w - .1, .06, l - .1, '#c9b9a3', 'tile'); for (let i = -3; i <= 3; i++) box(0, .06, i * 8, w - .3, .015, .5, '#8f7462', 'paint');

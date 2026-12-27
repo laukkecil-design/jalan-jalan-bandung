@@ -1,5 +1,5 @@
 // Simpanan: tiga slot otomatis, kode cadangan, dan setelan permainan.
-const SLOT = n => n > 1 ? 'jalan-bandung-1-s' + n : 'jalan-bandung-1', ATUR = { slot: 1, santai: 0, radio: 1, vol: .8, jarak: 0, teks: 0, kendali: 0, fps: 0, adem: null };
+const SLOT = n => n > 1 ? 'jalan-bandung-1-s' + n : 'jalan-bandung-1', ATUR = { slot: 1, santai: 0, radio: 1, vol: .8, jarak: 0, teks: 0, pegang: 0, fps: 0, adem: null };
 try { Object.assign(ATUR, JSON.parse(localStorage.getItem('jalan-bandung-atur') || '{}')); } catch (e) { }
 const simpanAtur = () => { try { localStorage.setItem('jalan-bandung-atur', JSON.stringify(ATUR)); } catch (e) { } };
 const BARU = () => ({ xp: 0, hp: 100, kisah: 0, bis: {}, kas: 0, kasT: 0, lenc: [], rek: {}, obby: {}, emas: [], topi: [], topiku: '', main: 0, koin: 0, lolos: 0, tangkap: 0, itb: {}, harian: { d: '', n: 0 }, stat: {}, veh0: 'skuter' });
