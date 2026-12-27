@@ -1,5 +1,5 @@
 // Aspal, ragam pagar, dan reklame menurut foto jalanan (KartaView 2015-2024). Isi reklame karangan sendiri, bukan merek sungguhan.
-MAT.asphalt.color.setRGB(.76, .775, .8); // di foto aspal kota lebih gelap dan lebih kelabu daripada trotoarnya
+MAT.asphalt.color.setRGB(.35, .358, .372); // di foto aspal kota lebih gelap dan lebih kelabu daripada trotoarnya
 {
   // ---------- Pagar kompleks: tembok krem yang seragam diganti gaya menurut foto, satu gaya untuk satu kompleks ----------
   const G0 = GAYA_PAGAR.length, RAGAM = [

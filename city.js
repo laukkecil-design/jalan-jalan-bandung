@@ -205,10 +205,20 @@ const SKY = MAP.sky.map(q => { const p = []; for (let i = 0; i < q.length; i += 
 // ---------- Marka dan perabot jalan ----------
 // jumlah lajur per arah: dari data peta, dibatasi lebar aspalnya
 const lajur = e => { if (e.lb) return 1; const W = e.ow ? e.w : e.w / 2, n = e.ln ? (e.ow ? e.ln : Math.max(1, e.ln >> 1)) : Math.round(W / 3.2); return Math.max(1, Math.min(n, Math.floor(W / 2.75))); };
+// zebra cross di simpang jalan besar, dan ruang henti khusus motor (kotak merah) di belakangnya bila simpang berlampu; digambar oleh potongan jalan yang memuat titiknya
+const JB_ = {}; for (const e of EDGE) if (e.c < 3 && !e.up) for (const n of [e.a, e.b]) JB_[n] = (JB_[n] || 0) + 1;
+function markaSimpang(e, s, l) {
+  if (e.total < 26) return; const di = (c, o) => [c[0] + c[3] * o, c[1] - c[2] * o];
+  for (const q of [0, 1]) {
+    const N_ = NODE[q ? e.b : e.a], r = N_.r, p = q ? e.total - r - 2.2 : r + 2.2, lampu = N_.sg !== undefined && NODE[q ? e.a : e.b].sg !== N_.sg; if (!r || p < s || p >= s + l || !(lampu || JB_[q ? e.b : e.a] > 2)) continue;
+    const c = onEdge(e, p), k = 1.25; for (let o = -e.w / 2 + .7; o < e.w / 2 - .3; o += 1.15) { const m = di(c, o); strip(m[0] - c[2] * k, m[1] - c[3] * k, m[0] + c[2] * k, m[1] + c[3] * k, .55, .1, '#f3f0e4'); }
+    if (!lampu || e.total < 34 || (e.ow && !q)) continue;
+    const f = d => onEdge(e, q ? e.total - r - d : r + d), W = e.ow ? e.w - .5 : e.w / 2 - .4, o = e.ow ? 0 : (q ? 1 : -1) * (e.w / 4 + .05), g = f(10.75); strip(...di(f(4.3), o), ...di(f(10.6), o), W, .078, '#a8433b'); strip(...di(g, o - W / 2), ...di(g, o + W / 2), .3, .1, '#f3f0e4');
+  }
+}
 function marks([e, s, l]) {
-  if (e.n === 'Jl. Braga') return; const ra = NODE[e.a].r, rb = NODE[e.b].r, big = e.c < 3; let s0 = Math.max(s, ra + 1), s1 = Math.min(s + l, e.total - rb - 1); if (s1 - s0 < 1) return; const a = onEdge(e, s0 + .01), b = onEdge(e, s1), nx = a[3], nz = -a[2], Y = .09, line = (o, x, w) => { const t = x / (s1 - s0); strip(a[0] + nx * o, a[1] + nz * o, a[0] + nx * o + (b[0] - a[0]) * t, a[1] + nz * o + (b[1] - a[1]) * t, w, Y, '#ece8da'); }, L = s1 - s0, half = Math.min(L, 2.6), zebra = big && e.total > 26;
+  if (e.n === 'Jl. Braga') return; if (e.c < 3 && !e.up) markaSimpang(e, s, l); const ra = NODE[e.a].r, rb = NODE[e.b].r; let s0 = Math.max(s, ra + 1), s1 = Math.min(s + l, e.total - rb - 1); if (s1 - s0 < 1) return; const a = onEdge(e, s0 + .01), b = onEdge(e, s1), nx = a[3], nz = -a[2], Y = .09, line = (o, x, w) => { const t = x / (s1 - s0); strip(a[0] + nx * o, a[1] + nz * o, a[0] + nx * o + (b[0] - a[0]) * t, a[1] + nz * o + (b[1] - a[1]) * t, w, Y, '#ece8da'); }, L = s1 - s0, half = Math.min(L, 2.6);
   const nl = lajur(e); if (e.tg) for (const o of e.tg.m) line(o, half, .12); else if (e.ow) { for (let i = 1; i < nl; i++) line(-e.w / 2 + i * e.w / nl, half, .12); } else if (e.w > 5.2) { const m = nl; if (m > 1) { line(-.14, L, .1); line(.14, L, .1); for (let i = 1; i < m; i++) for (const q of [-1, 1]) line(q * i * e.w / 2 / m, half, .12); } else line(0, half, .12); }
-  if (zebra) for (const [r, q, at0] of [[ra, 0, s === 0], [rb, 1, s + l > e.total - .01]]) if (r && at0) { const c = onEdge(e, q ? e.total - r - 2.2 : r + 2.2), k = 1.25; for (let o = -e.w / 2 + .7; o < e.w / 2 - .3; o += 1.15) strip(c[0] + nx * o - c[2] * k, c[1] + nz * o - c[3] * k, c[0] + nx * o + c[2] * k, c[1] + nz * o + c[3] * k, .55, Y + .01, '#f3f0e4'); }
 }
 function nameSigns(c) {
   const done = {}; for (const e of EI[c.k] || []) if (e.maj && !e.up && e.n && e.total > 30) for (const [n, d] of [[e.a, 1], [e.b, -1]]) {

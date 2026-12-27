@@ -32,7 +32,7 @@ const PERAWAKAN = {
 let jenisPaksa = null; // jenis pohon menurut foto jalan (trotoar.js)
 const jenisPohon = (x, z) => { if (jenisPaksa) return jenisPaksa; const w = hash(Math.floor(x / 260) + 7, Math.floor(z / 260) + 3), q = hash(Math.round(x * 3), Math.round(z * 3)), U = ['trembesi', 'mahoni', 'angsana', 'tanjung', 'mahoni'], i = Math.floor(w * 5); return U[q < .72 ? i : Math.floor(q * 97) % 5]; };
 shade = function (x, z, s, dx, dz, kind) {
-  if (airDi(x, z)) return; const c = pick(HIJAUP), g = jenisPaksa ? 0 : kind === 'jaca' ? '#9d78f0' : kind === 'flower' ? '#f0481c' : 0, j = g ? 'trembesi' : jenisPohon(x, z);
+  if (airDi(x, z)) return; const c = pick(HIJAUP), g = jenisPaksa ? 0 : kind === 'jaca' ? '#9d78f0' : kind === 'flower' && hash(Math.round(x), Math.round(z) + 5) < .3 ? '#d4552f' : 0, j = g ? 'trembesi' : jenisPohon(x, z);
   at(x, z, 0, () => { PERAWAKAN[j](s, dx, dz, g ? i => (kind === 'jaca' ? i % 4 !== 3 : i % 2) ? g : c : c); if (LITE === 1) { box(0, .13, 0, 1.05, .06, 1.05, '#8a7a66', 'tanah'); for (const [a, b, w, d] of [[0, .56, 1.22, .1], [0, -.56, 1.22, .1], [.56, 0, .1, 1.02], [-.56, 0, .1, 1.02]]) box(a, .12, b, w, .12, d, '#b9b4a8', 'solid'); } });
   tajukJ = 1; solid(x, z, .5, .5, 0);
 };

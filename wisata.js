@@ -101,6 +101,11 @@ const WIS = [
   {id: "cipadung", n: "Transmart Cipadung", t: "Belanja", x: 8572.7, z: 240.6, ry: 2.22, look: [8603, 6, 216], f: "Swalayan besar di Jalan A.H. Nasution 73."},
 ];
 const KUL = [
+  {id: "rondegj", n: "Ronde Jahe Gardujati", m: "Ronde jahe", p: 18000, x: -1398.8, z: 1268.1, ry: 1.59, d: "Ronde jahe hangat di Jalan Gardujati 58, ramai pada malam hari."},
+  {id: "yunap", n: "Gudeg Yu Nap Tirtayasa", m: "Nasi gudeg", p: 35000, x: 211.2, z: -421.0, ry: -0.09, d: "Rumah makan gudeg di Jalan Tirtayasa."},
+  {id: "zomer", n: "Zona Merah Sukajadi", m: "Ayam goreng sambal lalapan", p: 25000, x: -1546.0, z: -1430.7, ry: -1.51, d: "Warung Sunda dengan sambal dan lalapan di Jalan Sukajadi 57."},
+  {id: "kopi1994", n: "1994 Coffee Naripan", m: "Kopi susu", p: 25000, x: 440.6, z: 1557.4, ry: 2.96, d: "Kedai kopi di Jalan Naripan yang ramai oleh anak muda."},
+  {id: "tanatap", n: "Tanatap Coffee Braga", m: "Kopi susu", p: 30000, x: -207.9, z: 1153.5, ry: -1.30, d: "Kedai kopi dengan ruang duduk terbuka di Braga."},
   {id: "sumber", n: "Sumber Hidangan", m: "Bitterballen dan roti klasik", p: 25000, x: -129.4, z: 1391.2, ry: -0.86, d: "Toko roti bergaya lama di Braga, berdiri sejak 1929."},
   {id: "bragapermai", n: "Braga Permai", m: "Es krim dan steak", p: 45000, x: -177.5, z: 1207.7, ry: 1.86, d: "Restoran beteras di Braga, dahulu bernama Maison Bogerijen."},
   {id: "purnama", n: "Warung Kopi Purnama", m: "Kopi susu dan roti srikaya", p: 28000, x: -640.3, z: 1494.4, ry: 2.84, d: "Warung kopi lama di Jalan Alkateri 22."},
@@ -348,7 +353,7 @@ const TITIK = {
   wangsit: [0.6, 1174.2, 0.63, [11, 4, 1188]],
   yusup: [3554.6, -32, -0.97, [3516, 7, -6]]
 };
-Object.assign(TITIK, { skyward: [-1847.4, 1076.3, 1.76, [-1814, 7, 1070]], rsudkota: [9371.5, 2001.3, -1.14, [9324, 5, 2023]], santosakopo: [-2731.3, 5162.9, -3.04, [-2737, 12, 5106]], tegallega: [-643.4, 2951.2, -0.44, [-675, 9, 3018]], lengkongkecil: [355.4, 1854.8, -2.24, [343, 4, 1845]], binong: [3219, 3513.4, 2.66, [3226, 4, 3500]], setrasari: [-3160.9, -2766.7, 2.16, [-3111, 6, -2800]], cibaduyut: [-1767.3, 4509, 2.55, [-1754, 5, 4489]], aroma: [-508.3, 1210.9, -1.32],
+Object.assign(TITIK, { skyward: [-1810, 1089.6, 3.09, [-1814, 7, 1070]], rsudkota: [9371.5, 2001.3, -1.14, [9324, 5, 2023]], santosakopo: [-2731.3, 5162.9, -3.04, [-2737, 12, 5106]], tegallega: [-643.4, 2951.2, -0.44, [-675, 9, 3018]], lengkongkecil: [355.4, 1854.8, -2.24, [343, 4, 1845]], binong: [3219, 3513.4, 2.66, [3226, 4, 3500]], setrasari: [-3160.9, -2766.7, 2.16, [-3111, 6, -2800]], cibaduyut: [-1767.3, 4509, 2.55, [-1754, 5, 4489]], aroma: [-508.3, 1210.9, -1.32],
   abongulung: [1069.4, 37.4, 0.34], anjis: [1855.7, 303.7, -2.35], awug: [2985.3, 565.1, -2.62], bagelicious: [762.7, -49.8, -3.11],
   bask: [-1500, -3276.8, -0.58], bintang: [1304.3, 145.9, 0.67], bonbake: [1118, 83.3, 1.84], buburdpr: [1499.3, -257.9, -1.44],
   chingu: [1752.9, 3829.3, -0.82], cibadak: [-1295.7, 1652.6, -0.2], cihapit: [1298.1, 185.8, 1.96], cmar: [-240.8, 1466.1, 3.04],
@@ -375,6 +380,8 @@ Object.assign(TITIK, { skyward: [-1847.4, 1076.3, 1.76, [-1814, 7, 1070]], rsudk
 for (const w of [...WIS, ...SEHAT, ...KUL]) { const t = TITIK[w.id]; if (t) { w.asal = [w.x, w.z]; [w.x, w.z, w.ry] = t; if (t[3]) w.look = t[3]; } } // asal: titik lama, dipakai untuk menentukan sisi muka bangunan
 // muka toko untuk kuliner yang belum ada di data bangunan: petak -> [bangunan, dinding, tengah x10, lebar x10, gaya, nama]
 const TOKOKUL = {
+  '2,10': [[73, 0, 35, 66, 4, "1994 Coffee"]],
+  '1,-3': [[13, 1, 125, 66, 3, "Gudeg Yu Nap"]],
   '-11,-23': [[17, 0, 24, 52, 4, "Jalajiva Coffee"]],
   '-13,-29': [[5, 6, 94, 75, 3, "Waroeng Soerabi Enhaii"]],
   '-14,5': [[8, 3, 84, 75, 3, "Paskal Food Market"], [6, 3, 64, 75, 3, "Strauss Bakehouse"]],

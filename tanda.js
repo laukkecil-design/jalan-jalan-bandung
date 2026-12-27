@@ -22,7 +22,7 @@ const TITIKTANDA = [], pasangTanda = (j, x, z, ry, ...a) => TITIKTANDA.push([j, 
 for (const q of [
   ['T', -1546.9, -22.5, .092, 'ISTANA\nPLAZA', '#1d2a44', '#f0d08a', '#c9a23a'], ['D', -3360.6, -245, -.244, 'HUSEIN SASTRANEGARA', '#1f5fa8', '#fff', '#f0c02e', 'BANDAR UDARA BANDUNG'],
   ['D', -993.2, 677.4, 3.08, 'STASIUN BANDUNG', '#f1f0ea', '#26327c', '#ee6b1f', 'PINTU UTARA'], ['T', -739, 1166.3, 1.395, 'PASAR\nBARU', '#b8242c', '#fff', '#f0c02e', 'TRADE CENTER'],
-  ['G', -2298.1, 1385.3, -.123, 'PASAR ANDIR', '#2f5f9e', '#ffe07a', '#d9b43c'], ['T', -1922.7, 1095.1, .048, '23\nPASKAL', '#2b2f33', '#fff', '#d6552a', 'SHOPPING'],
+  ['G', -2298.1, 1385.3, -.123, 'PASAR ANDIR', '#2f5f9e', '#ffe07a', '#d9b43c'], ['D', -1953.5, 980, -1.6, 'BINUS @BANDUNG', '#1f5fae', '#fff', '#f0892a', 'PASKAL HYPER SQUARE'], ['T', -1922.7, 1095.1, .048, '23\nPASKAL', '#2b2f33', '#fff', '#d6552a', 'SHOPPING'],
   ['G', -2578.8, 914.3, .689, 'PASAR CIROYOM', '#2f5f4a', '#fff', '#e58a2a'], ['G', -5121.6, 2232.2, -.995, 'PASAR CIJERAH', '#24806f', '#fff', '#e58a2a'],
   ['G', -4943.1, 4144.4, 3.035, 'SENTRA KAIN CIGONDEWAH', '#1f5a9a', '#fff', '#d9689a', 'KAIN KILOAN'], ['T', -2636.7, 2498.7, 2.145, 'FESTIVAL\nCITYLINK', '#f4f6f4', '#2f8a3a', '#e8622a'],
   ['D', -823.2, 3422.2, 3.038, 'MUSEUM SRI BADUGA', '#eceade', '#6e2f24', '#9a4a35', 'MUSEUM NEGERI JAWA BARAT'], ['G', -1104.6, 2652.6, 2.441, 'PASAR ANYAR', '#1f6a8a', '#ffe07a', '#d9b43c', 'ASTANA ANYAR'],
