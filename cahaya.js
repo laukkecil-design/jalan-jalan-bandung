@@ -87,7 +87,31 @@ function envLangit() {
 // ---------- Bayangan bertingkat ----------
 const RENTANG = 620;
 function lampuMatahari() {
-  const kecil = touch || LITE < 1; for (let i = 0; i < 3; i++) { const l = new T.DirectionalLight('#fff', i ? 0 : 3); l.castShadow = true; l.shadow.mapSize.setScalar(kecil ? 1024 : 2048); l.shadow.autoUpdate = false; l.shadow.needsUpdate = true; const c = l.shadow.camera; c.near = 1; c.far = RENTANG * 2; scene.add(l, l.target); LGT.lampu.push(l); } return LGT.lampu[0];
+  const kecil = touch || LITE < 1; for (let i = 0; i < 3; i++) { const l = new T.DirectionalLight('#fff', i ? 0 : 3); l.castShadow = true; l.shadow.mapSize.setScalar(kecil ? 1024 : 2048); l.shadow.autoUpdate = false; l.shadow.needsUpdate = true; const c = l.shadow.camera; c.near = 1; c.far = RENTANG * 2; scene.add(l, l.target); LGT.lampu.push(l); } pilahBayang(); return LGT.lampu[0];
+}
+// Satu titik bayangan selebar 6 cm, 20 cm, dan 80 cm pada lapis dekat, tengah, dan jauh. Benda yang lebih kecil dari itu, atau yang menempel di tembok, tidak digambar ke lapis tersebut.
+// Angka: 1 dekat + 2 tengah + 4 jauh
+const LAPISB = { tirai: 0, glow: 0, tail: 0, neon: 0, iklan: 0, cat: 0, dpintu: 1, pintu: 1, jeruji: 1, dark: 1, chrome: 1, warga: 1, stone: 3, paint: 3, kulit: 3, seng: 3 }, NAMAB = new Map();
+function saringBayang(i) {
+  const bit = 1 << i, L = saringBayang.l; for (const k in cells) { const c = cells[k]; for (const j of ['base', 'far', 'det']) { const g = c[j]; if (!g || !g.visible || !g.children) continue; for (const m of g.children) { if (!m.isMesh) continue; let b = m.userData.lb; if (b === undefined) { if (NAMAB.get(m.material) === undefined) { NAMAB.clear(); for (const n in MAT) NAMAB.set(MAT[n], n); if (!NAMAB.has(m.material)) NAMAB.set(m.material, ''); } b = m.castShadow ? LAPISB[NAMAB.get(m.material)] ?? 7 : 0; if (j === 'det') b &= 3; m.userData.lb = b; } m.castShadow = (b & bit) > 0; } } }
+  if (!i) return; const tutup = o => { if (o && o.visible) { o.visible = false; L.push(o); } }; tutup(me); for (const w of walkers) tutup(w.o); for (const f of FOLK) tutup(f.o); for (const s of still) tutup(s); if (i > 1) for (const c of cars) tutup(c.o);
+}
+saringBayang.l = [];
+// kelopak mata, tali sepatu, dan jahitan tidak perlu bayangan sendiri: bayangannya jatuh di badan yang sama
+function bayangTokoh(o) { o.updateMatrixWorld(true); o.traverse(m => { if (!m.isMesh || !m.castShadow) return; const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (g.boundingSphere.radius * m.matrixWorld.getMaxScaleOnAxis() < .07) m.castShadow = false; }); }
+// kumpulan benda berulang yang sedang kosong (koin, percikan, daun gugur) dilewati seluruhnya
+const lewatiKosong = m => { let v = true; Object.defineProperty(m, 'visible', { configurable: true, get: () => v && m.count > 0, set: q => { v = q; } }); return m; };
+// Jarak gambar terdekat: makin besar makin teliti kedalamannya, sehingga garis jalan dan papan nama di kejauhan tidak berkedip. Diperkecil lagi begitu ada tembok, kendaraan, atau pemain yang dekat dengan lensa
+function aturDekat() {
+  const p = cam.position, h = p.y - (P.y || 0); let n = .3; if (V.top && h > 14) n = clamp(h * .06, .8, 40);
+  else if (mode === 'play' && !P.dalam && !P.ob && !V.fp && V.cd > 2.4 && h > 1.1 && !hitWall(p.x, p.z, 1.3)) { n = .8; for (const c of cars) if (!c.off && Math.abs(c.x - p.x) < 6 && Math.abs(c.z - p.z) < 6 && Math.hypot(c.x - p.x, c.z - p.z) < SETENGAH(c) + 2.2) { n = .3; break; } }
+  if (Math.abs(n - cam.near) > .02) { cam.near = n; cam.updateProjectionMatrix(); }
+}
+function pilahBayang() {
+  const M = R.shadowMap, r0 = M.render; M.render = function (lampu, sc, k) {
+    if (sc !== scene || !lampu.length) return r0.call(M, lampu, sc, k); const lain = lampu.filter(l => !LGT.lampu.includes(l)); if (lain.length) r0.call(M, lain, sc, k);
+    for (let i = 0; i < 3; i++) { const l = LGT.lampu[i]; if (!lampu.includes(l) || !l.shadow.needsUpdate) continue; saringBayang(i); try { r0.call(M, [l], sc, k); } finally { for (const o of saringBayang.l) o.visible = true; saringBayang.l.length = 0; } }
+  };
 }
 function kualitasBayang() { const v = FX.on, by = LGT.lampu[0].castShadow; LGT.lampu[1].visible = LGT.lampu[2].visible = by; /* lampu kedua dan ketiga hanya untuk lapis bayangan; tanpa bayangan keduanya dimatikan supaya cahaya tidak dihitung tiga kali */ for (let i = 0; i < 3; i++) LGT.lampu[i].shadow.radius = 0; if (v > 1) LGT.lampu[0].shadow.radius = 1; LGT.px.fill(1e9); }
 const _lx = new T.Vector3(), _ly = new T.Vector3(), _lf = new T.Vector3(), _lp = new T.Vector3();

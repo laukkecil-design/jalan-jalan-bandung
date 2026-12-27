@@ -2,7 +2,7 @@
 const R0 = Math.random;
 // trotoar lebar hanya di jalan yang memang ditata; selebihnya sempit, sama dengan lapis trotoar di petak peta
 const TROT = /Asia Afrika|Braga|Merdeka|Djuanda|Martadinata|Diponegoro|Sudirman|Otto Isk|Dalem Kaum|Kepatihan|Cihampelas|Sumatera$/, jejak = e => e.jk || (e.jk = TROT.test(e.n) ? 1.6 : [1.45, 1.45, 1.25, .95][e.c] || .95);
-function mkPath(pts) { const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return { pts, len, total: len[len.length - 1] || .01 }; }
+function mkPath(pts) { const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return { pts, len, total: len[len.length - 1] || .01, e: undefined, d: undefined, o: undefined, dari: undefined, ke: undefined, n: undefined, sg: undefined, cb: undefined, sb: undefined, sl: undefined, ps: undefined, slp: undefined }; }
 function onPath(p, s) { let k = 1; while (k < p.len.length - 1 && p.len[k] < s) k++; const a = p.pts[k - 1], b = p.pts[k] || a, l = p.len[k] - p.len[k - 1] || 1, t = clamp0((s - p.len[k - 1]) / l, 0, 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, Math.atan2(b[0] - a[0], b[1] - a[1]), a[2] + (b[2] - a[2]) * t]; }
 // peron halte BRT di tengah jalan: lajur kendaraan digeser menjauh dari peron. l = lajur, g = garis navigasi, m = marka
 for (const s of TENGAH) around(EI, s[1], s[2], e => { if (!e.maj || !e.ow || e.up || e.tg) return; const q = nearEdge(s[1], s[2], o => o === e); if (!q || q.d > e.w / 2 + .5) return; const t = onEdge(e, q.s), o = (s[1] - t[0]) * t[3] - (s[2] - t[1]) * t[2];
@@ -98,9 +98,9 @@ const PETAK = [[1.6, .95], [1.6, 0], [4, .95], [4, 0], [1.6, -.95], [4, -.95]]; 
 function bisaSelip(q) { if (q.slp !== undefined) return q.slp; const e = q.e, m = lajur(e), w = (e.ow ? e.w : e.w / 2) / m; return q.slp = q.total > 32 && !e.up && signalAt(e, q.d) >= 0 && (e.ow || m > 1 && q.o > w ? w >= 2.7 : q.o >= 1.4); }
 const senggol = (a, b, la = a.lat, lb = b.lat) => Math.abs(la - lb) < SEPARUH(a) + SEPARUH(b) + .03;
 // geser ke samping hanya kalau tempatnya kosong; tetangga: kendaraan pada lintasan yang sama
-function geserSamping(c, mau, dt, L) {
+function geserSamping(c, mau, dt, L, simpang) {
   const laju = Math.min(1.5, .35 + c.cur * .35) * dt, n = c.lat + clamp0(mau - c.lat, -laju, laju); c.dl = 0; if (n === c.lat) return;
-  for (const [o, u] of L) if (o !== c && Math.abs(u - c.s) < SETENGAH(o) + SETENGAH(c) + .25 && senggol(c, o, n) && Math.abs(n - o.lat) < Math.abs(c.lat - o.lat)) return;
+  for (const o of L) if (o !== c && Math.abs((simpang ? o.s : o.lu) - c.s) < SETENGAH(o) + SETENGAH(c) + .25 && senggol(c, o, n) && Math.abs(n - o.lat) < Math.abs(c.lat - o.lat)) return;
   c.dl = (n - c.lat) / dt; c.lat = n;
 }
 // jarak sampai dua lintasan dari ruas yang sama benar-benar terpisah
@@ -108,7 +108,8 @@ function pisah(J, K) { const m = J.ps || (J.ps = new Map()); let r = m.get(K); i
 function spawn(c, r0, r1, l) { for (let k = 0; k < 14; k++) { const e = l[Math.floor(R0() * l.length)]; if (!e || (!e.maj && (c.big || R0() > .12)) || (c.big && e.lb) || (e.c > 2 && R0() < .35)) continue; const d = e.ow ? 1 : R0() < .5 ? 1 : -1; if (c.angkot && !trayekDi(e, d)) continue; const s = R0() * e.total, q = onEdge(e, s), D = Math.hypot(q[0] - P.x, q[1] - P.z); if (D < r0 || D > r1) continue; const m = SETENGAH(c); if ((d > 0 ? e.total - s : s) < m + 12 || (d > 0 ? s : e.total - s) < m + 4) continue; let isi = 0, dekat = false; for (const o of cars) { if (o.off || o === c) continue; if (o.q && o.q.e === e && o.q.d === d) isi += SETENGAH(o) * 2 + 3; if (Math.hypot(o.x - q[0], o.z - q[1]) < m + SETENGAH(o) + e.w / 2 + 3) dekat = true; } if (dekat || isi > e.total * .32 * lajur(e)) continue; setCar(c, e, d, d > 0 ? s - pangkasK(e, e.a) : e.total - s - pangkasK(e, e.b)); return true; } c.off = true; c.o.visible = false; c.x = c.z = 1e6; return false; }
 function resetTraffic() { const l = carPick(); if (!AK.sepi) for (const c of cars) if (c !== bandros) spawn(c, 14, 210, l); for (const w of walkers) if (keluar(w)) spawnWalk(w, 4, 100, l); else { w.off = true; w.o.visible = false; } }
 function buildTraffic() {
-  const add = (o, v, len, big, j) => { scene.add(o); const c = { j, o, v, cur: v, len, big, stuck: 0, i: cars.length, x: 1e6, z: 1e6, y: 0, yaw: 0, off: true, s: 0 }; cars.push(c); return c; };
+  const add = (o, v, len, big, j) => { scene.add(o); const c = { j, o, v, cur: v, len, big, stuck: 0, i: cars.length, x: 1e6, z: 1e6, y: 0, yaw: 0, off: true, s: 0, // semua isian ada sejak lahir: bila bentuk data tiap kendaraan berbeda, mesin browser terus membuang versi cepat traffic()
+    q: null, lk: 0, nq: [], izin: null, minta: null, jl: null, jalur: [], lat: 0, dl: 0, petak: -1, selip: false, sabar: 0, diam: 0, tepi: 0, buntu: 0, lolos: 0, end: false, lu: 0, sela: 0, wait: false, kalah: false, henti: 0, pit: 0, tr: null, ti: 0, nt: null, bd: null, rt: null, ri: 0, angkot: 0 }; cars.push(c); return c; };
   bandros = add(mBandros(), 7.5, 5, true);
   const jk = ['#2f7d5b', '#1f2a36', '#b5382c', '#d9a42e', '#5a4a6a', '#3a6f8a', '#8a8f92', '#e58aa2', '#1f5fc0'], hm = ['#e9e6dc', '#1b1f22', '#c9302a', '#e9b632', '#2f7d5b', '#e58aa2', '#1f5fc0'];
   const proto = {}, wrn = {}, J = (t, f, w, n) => ({ t, w, n, f: c => tanpaSopir(() => f(c)) }), get = (k, f) => (proto[k] || (proto[k] = f())).clone(), paint = ['#c9cdcf', '#b01f24', '#1c2226', '#e0a81e', '#5d6b74', '#eceae4', '#274a6e', '#7a5a44', '#d9612a', '#3f6f5a'];
@@ -126,27 +127,36 @@ function buildTraffic() {
 }
 function callBandros(x, z) { let b = 0, bd = 1e9; bandros.rt.forEach(([e, d], i) => { const q = onEdge(e, e.total / 2), D = Math.hypot(q[0] - x, q[1] - z); if (D < bd) { bd = D; b = i; } }); bandros.ri = b; setCar(bandros, bandros.rt[b][0], bandros.rt[b][1]); }
 let respT = 0;
+// Daftar isi lajur dipakai ulang, dan tidak ada fungsi atau pasangan baru per kendaraan (dulu 46 KB sampah memori per langkah).
+// LJ: ruas -> kendaraan di atasnya, letaknya di o.lu; cabang: ruas -> kendaraan di sambungan yang keluar dari ruas itu, letaknya di o.s
+const KOSONGL = [], LALIN = { LJ: new Map(), cabang: new Map(), dalam: [], giliran: [], bak: [], taruh(m, k, v) { let a = m.get(k); if (!a) { a = LALIN.bak.pop() || []; m.set(k, a); } a.push(v); }, kembali: a => { a.length = 0; LALIN.bak.push(a); }, kosongkan() { LALIN.LJ.forEach(LALIN.kembali); LALIN.cabang.forEach(LALIN.kembali); LALIN.LJ.clear(); LALIN.cabang.clear(); LALIN.dalam.length = LALIN.giliran.length = 0; } };
+// kendaraan terdekat di depan yang sedang dicari: jarak ke ekornya, lajunya, kendaraannya
+const MK = { muka: 1e9, mv: 0, depan: null };
+function lihatMuka(c, o, d, sj) { if (sj && !senggol(c, o)) return; const r = d - SETENGAH(o); if (r < MK.muka) { MK.muka = r; MK.mv = o.cur; MK.depan = o; } }
+// benda di (x, z) ada tepat di depan kendaraan, dalam jarak rem
+function diMuka(c, sx, cz, x, z, w) { const dx = x - c.x, dz = z - c.z, f = dx * sx + dz * cz; return f > 0 && f < c.len + 6 && Math.abs(dx * cz - dz * sx) < w; }
 function traffic(dt) {
   signals(dt); let l = null; if ((respT -= dt) < 0) { respT = .3; l = carPick(); }
   // siapa ada di lajur mana; kendaraan di sambungan simpang dihitung sebagai calon lajur tujuannya
-  const LJ = new Map(), cabang = new Map(), dalam = [], giliran = cars.filter(c => !c.off && c.kalah && c.q.e), taruh = (m, k, v) => { const a = m.get(k); if (a) a.push(v); else m.set(k, [v]); };
-  for (const c of cars) if (!c.off) { if (c.q.ke) { taruh(LJ, c.q.ke, [c, c.s - c.q.total]); taruh(cabang, c.q.dari, c); if (!c.jalur.includes(c.q)) c.jalur.unshift(c.q); } else taruh(LJ, c.q, [c, c.s]); if (c.jalur.length || c.jl && !c.q.ke && c.s < SETENGAH(c) + .3) dalam.push(c); }
+  const { LJ, cabang, dalam, giliran, taruh } = LALIN; LALIN.kosongkan(); for (const c of cars) if (!c.off && c.kalah && c.q.e) giliran.push(c);
+  for (const c of cars) if (!c.off) { if (c.q.ke) { c.lu = c.s - c.q.total; taruh(LJ, c.q.ke, c); taruh(cabang, c.q.dari, c); if (!c.jalur.includes(c.q)) c.jalur.unshift(c.q); } else { c.lu = c.s; taruh(LJ, c.q, c); } if (c.jalur.length || c.jl && !c.q.ke && c.s < SETENGAH(c) + .3) dalam.push(c); }
   for (const c of cars) {
     if (c.off) { if (l && !AK.sepi && R0() < .5) spawn(c, 95, 215, l); continue; } if (c !== bandros && Math.abs(c.x - P.x) + Math.abs(c.z - P.z) > 330) { c.off = true; c.o.visible = false; c.x = c.z = 1e6; continue; }
-    let go = c.v; const sx = Math.sin(c.yaw), cz = Math.cos(c.yaw), ahead = (x, z, w) => { const dx = x - c.x, dz = z - c.z, f = dx * sx + dz * cz; return f > 0 && f < c.len + 6 && Math.abs(dx * cz - dz * sx) < w ? f : 0; };
+    let go = c.v; const sx = Math.sin(c.yaw), cz = Math.cos(c.yaw);
     if (!c.end) plan(c);
     // 1. ikuti kendaraan di depan pada lintasan yang sama, juga yang akan bergabung ke lajur itu
-    const hl = SETENGAH(c), J0 = c.q.ke ? c.q : c.nq[0], left = c.q.e ? c.q.total - c.s : 99; let muka = 1e9, mv = 0, depan = null, off = -c.s; const lihat = (o, d, sj) => { if (sj && !senggol(c, o)) return; const r = d - SETENGAH(o); if (r < muka) { muka = r; mv = o.cur; depan = o; } };
-    if (c.q.ke) { off = c.q.total - c.s; for (const [o, u] of LJ.get(c.q.ke) || []) if (o !== c) { const d = off + u; if (d > 0 || (d === 0 && o.i < c.i)) lihat(o, d, o.q === c.q || o.q === c.q.ke); } for (const o of cabang.get(c.q.dari) || []) if (o !== c && o.q !== c.q && o.q.ke !== c.q.ke && o.s > c.s && c.s < pisah(c.q, o.q)) lihat(o, o.s - c.s, 1); off += c.q.ke.total; for (let i = 1; i < c.nq.length && off < 40; i++) { const q = c.nq[i]; off += q.total; if (q.e) { for (const [o, u] of LJ.get(q) || []) if (o !== c && off - q.total + u > 0) lihat(o, off - q.total + u); } } }
-    else { for (const [o, u] of LJ.get(c.q) || []) if (o !== c && (u > c.s || (u === c.s && o.i < c.i))) lihat(o, u - c.s, 1); off = left; for (let i = 0; i < c.nq.length && off < 40; i++) { const q = c.nq[i]; if (!i) for (const o of cabang.get(c.q) || []) if (o.q !== q && o.q.ke !== q.ke && o.s < pisah(q, o.q) + SETENGAH(o)) lihat(o, left + o.s, 1); off += q.total; if (q.e) for (const [o, u] of LJ.get(q) || []) if (o !== c && off - q.total + u > 0) lihat(o, off - q.total + u, o.q === c.nq[0] || i < 2 && o.q === q); } }
+    const hl = SETENGAH(c), J0 = c.q.ke ? c.q : c.nq[0], left = c.q.e ? c.q.total - c.s : 99; MK.muka = 1e9; MK.mv = 0; MK.depan = null; let off = -c.s;
+    if (c.q.ke) { off = c.q.total - c.s; for (const o of LJ.get(c.q.ke) || KOSONGL) if (o !== c) { const d = off + o.lu; if (d > 0 || (d === 0 && o.i < c.i)) lihatMuka(c, o, d, o.q === c.q || o.q === c.q.ke); } for (const o of cabang.get(c.q.dari) || KOSONGL) if (o !== c && o.q !== c.q && o.q.ke !== c.q.ke && o.s > c.s && c.s < pisah(c.q, o.q)) lihatMuka(c, o, o.s - c.s, 1); off += c.q.ke.total; for (let i = 1; i < c.nq.length && off < 40; i++) { const q = c.nq[i]; off += q.total; if (q.e) { for (const o of LJ.get(q) || KOSONGL) if (o !== c && off - q.total + o.lu > 0) lihatMuka(c, o, off - q.total + o.lu); } } }
+    else { for (const o of LJ.get(c.q) || KOSONGL) if (o !== c && (o.lu > c.s || (o.lu === c.s && o.i < c.i))) lihatMuka(c, o, o.lu - c.s, 1); off = left; for (let i = 0; i < c.nq.length && off < 40; i++) { const q = c.nq[i]; if (!i) for (const o of cabang.get(c.q) || KOSONGL) if (o.q !== q && o.q.ke !== q.ke && o.s < pisah(q, o.q) + SETENGAH(o)) lihatMuka(c, o, left + o.s, 1); off += q.total; if (q.e) for (const o of LJ.get(q) || KOSONGL) if (o !== c && off - q.total + o.lu > 0) lihatMuka(c, o, off - q.total + o.lu, o.q === c.nq[0] || i < 2 && o.q === q); } }
+    const muka = MK.muka, mv = MK.mv, depan = MK.depan;
     const sela = muka - hl - (c.len < 2 ? .8 : 1.3); c.sela = c.wait ? 0 : sela; if (sela < 30) go = Math.min(go, sela < .06 ? 0 : sela * 1.1 + mv * .6);
     // motor menyelip ke depan antrean; mobil merapat sedikit ke kiri memberi celah
-    const motor = c.len < 2, slp = c.q.e && left < 75 && bisaSelip(c.q), lampu = slp ? signalAt(c.q.e, c.q.d) : -1, L0 = c.q.e ? LJ.get(c.q) || [] : []; let mau = 0;
+    const motor = c.len < 2, slp = c.q.e && left < 75 && bisaSelip(c.q), lampu = slp ? signalAt(c.q.e, c.q.d) : -1, L0 = c.q.e ? LJ.get(c.q) || KOSONGL : KOSONGL; let mau = 0;
     if (slp && !motor) mau = c.len < 3.5 ? .2 : .25;
     if (motor && slp) {
-      let lambat = 99, mobil = 99; for (const [o, u] of L0) if (o !== c && o.lat > -.7 && u > c.s) { const d = u - c.s - SETENGAH(o) - 1; if (o.cur < 2.5) lambat = Math.min(lambat, d); if (o.len > 2) mobil = Math.min(mobil, d); }
+      let lambat = 99, mobil = 99; for (const o of L0) if (o !== c && o.lat > -.7 && o.lu > c.s) { const d = o.lu - c.s - SETENGAH(o) - 1; if (o.cur < 2.5) lambat = Math.min(lambat, d); if (o.len > 2) mobil = Math.min(mobil, d); }
       if (lampu === 2 && lambat > 12) c.selip = false; else if (lambat < 14 && mobil < 30) c.selip = true; if (mobil > 90 && left < RHM + 1) c.selip = false;
-      if (lampu !== 2 && c.petak < 0 && left < 22) { const isi = L0.filter(q => q[0] !== c && q[0].petak >= 0).map(q => q[0].petak); c.petak = PETAK.findIndex((_, i) => !isi.includes(i)); }
+      if (lampu !== 2 && c.petak < 0 && left < 22) { const isi = L0.filter(o => o !== c && o.petak >= 0).map(o => o.petak); c.petak = PETAK.findIndex((_, i) => !isi.includes(i)); }
       if (lampu === 2) c.petak = -1; if (c.selip) { mau = CELAH; if (c.lat < -.6) go = Math.min(go, 4.5); } if (c.petak >= 0 && (left < RHM - .5 || mobil > 90)) mau = PETAK[c.petak][1];
       if (lampu === 2 && !c.selip && c.lat < -.6 && mobil < 3) mau = CELAH;
     } else if (motor) { c.petak = -1; c.selip = false; }
@@ -170,10 +180,10 @@ function traffic(dt) {
     c.diam = c.cur < .3 ? (c.diam || 0) + dt : 0; if (c.diam > 45 && c !== bandros) { const dx = c.x - P.x, dz = c.z - P.z; if (Math.hypot(dx, dz) > 75 || dx * Math.sin(P.yaw) + dz * Math.cos(P.yaw) < -12) { c.off = true; c.diam = 0; c.o.visible = false; c.x = c.z = 1e6; continue; } }
     if (!c.q.e) go = Math.min(go, 6.5); // di jalan sempit mobil lawan arah menepi memberi jalan; kalau tetap buntu, jangan mengunci pemain
     const lawan = P.ride && Math.cos(P.yaw - c.yaw) < .3 && Math.abs((P.y || 0) - c.y) < 2.5, dekat = lawan && c.q.e && !c.q.e.ow && c.q.e.w < 7 && Math.abs(P.x - c.x) + Math.abs(P.z - c.z) < 26 && (P.x - c.x) * sx + (P.z - c.z) * cz > -4; c.tepi = (c.tepi || 0) + ((dekat ? 1.15 : 0) - (c.tepi || 0)) * Math.min(1, dt * 2.5); c.lolos = Math.max(0, (c.lolos || 0) - dt);
-    if (!P.riding && !c.lolos && Math.abs((P.y || 0) - c.y) < 2.5 && ahead(P.x, P.z, 1.35)) { if (lawan && (c.buntu = (c.buntu || 0) + dt) > 6) { c.lolos = 5; c.buntu = 0; } go = 0; if (c.cur > 3) tone(c.i % 2 ? 430 : 520, .22, 'square', .035); }
+    if (!P.riding && !c.lolos && Math.abs((P.y || 0) - c.y) < 2.5 && diMuka(c, sx, cz, P.x, P.z, 1.35)) { if (lawan && (c.buntu = (c.buntu || 0) + dt) > 6) { c.lolos = 5; c.buntu = 0; } go = 0; if (c.cur > 3) tone(c.i % 2 ? 430 : 520, .22, 'square', .035); }
     if (c === bandros) { const D = dist(P.x, P.z, c.x, c.z); if (D > 30) c.henti = 0; if (!P.riding && mode === 'play' && D < 9 && (c.henti = (c.henti || 0) + dt) < 25) go = 0; }
     c.cur += clamp(go - c.cur, (sela < 1 ? -34 : -16) * dt, 5 * dt); if (go === 0 && c.cur < .1) c.cur = 0; c.s += c.cur * dt; while (c.s > c.q.total) { c.s -= c.q.total; if (!c.nq.length) { c.off = true; break; } c.q = c.nq.shift(); if (c.q.ke) { c.jl = c.q; c.sabar = 0; } else { c.izin = null; c.jalur = c.jalur.slice(c.jalur.indexOf(c.jl) + 1); } plan(c); } if (c.off) { c.o.visible = false; c.x = c.z = 1e6; continue; }
-    geserSamping(c, mau, dt, c.q.e ? LJ.get(c.q) || [] : (cabang.get(c.q.dari) || []).map(o => [o, o.s])); const tp = (c.tepi || 0) + c.lat;
+    geserSamping(c, mau, dt, c.q.e ? LJ.get(c.q) || KOSONGL : cabang.get(c.q.dari) || KOSONGL, !c.q.e); const tp = (c.tepi || 0) + c.lat;
     const a = onPath(c.q, c.s), vis = Math.abs(a[0] - P.x) + Math.abs(a[1] - P.z) < (LEMAH.on ? 95 : touch ? 130 : c.len < 2 ? 170 : 230); c.x = a[0] + Math.cos(c.yaw) * tp; c.z = a[1] - Math.sin(c.yaw) * tp; c.pit = (c.pit || 0) + (Math.atan2(a[3] - c.y, Math.max(.05, c.cur * dt)) * (c.cur > 1 ? 1 : 0) - (c.pit || 0)) * Math.min(1, dt * 4); c.y = a[3]; let d = a[2] - c.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); c.yaw += d * Math.min(1, dt * 7); c.o.visible = vis; c.o.position.set(c.x, c.y + .07, c.z); c.o.rotation.y = c.yaw + clamp(c.dl / Math.max(1.5, c.cur), -.4, .4); c.o.rotation.x = -clamp(c.pit, -.12, .12);
   }
 }

@@ -76,8 +76,7 @@ function naikKA(s) {
 // ---------- Kendaraan berhenti di belakang palang, dan tidak berhenti di atas rel ----------
 function garisRel(q, X) { let r = X.q.get(q); if (r) return r; let b = 0, bd = 1e9; for (let i = 1; i < q.pts.length; i++) { const u = q.pts[i - 1], v = q.pts[i], dx = v[0] - u[0], dz = v[1] - u[1], L = dx * dx + dz * dz || 1; let t = ((X.x - u[0]) * dx + (X.z - u[1]) * dz) / L; if (i > 1) t = Math.max(0, t); if (i < q.pts.length - 1) t = Math.min(1, t); const D = Math.hypot(u[0] + dx * t - X.x, u[1] + dz * t - X.z); if (D < bd) { bd = D; b = q.len[i - 1] + Math.sqrt(L) * t; } } r = [b - X.h - 1.4, b + X.h]; X.q.set(q, r); return r; }
 function tahanPalang(c, hl, muka, mv) {
-  let off = -c.s, lim = 1e9; const cek = q => { for (const X of q.e.kx) { const r = garisRel(q, X), g = off + r[0] - hl; if (g < -1.5 || g > 45) continue; if (X.tutup ? g > c.cur * c.cur / 15 - 2.5 : g < 12 && mv < 2 && muka - hl - 1 < off + r[1] + hl) lim = Math.min(lim, g); } };
-  if (c.q.e?.kx) cek(c.q); off += c.q.total; for (let i = 0; i < c.nq.length && off < 45; i++) { const q = c.nq[i]; if (q.e?.kx) cek(q); off += q.total; } return lim;
+  let off = -c.s, lim = 1e9; for (let i = -1; i < c.nq.length && (i < 0 || off < 45); i++) { const q = i < 0 ? c.q : c.nq[i]; if (q.e?.kx) for (const X of q.e.kx) { const r = garisRel(q, X), g = off + r[0] - hl; if (g < -1.5 || g > 45) continue; if (X.tutup ? g > c.cur * c.cur / 15 - 2.5 : g < 12 && mv < 2 && muka - hl - 1 < off + r[1] + hl) lim = Math.min(lim, g); } off += q.total; } return lim;
 }
 // pejalan kaki ikut menunggu
 const tungguKA = w => !!w.q.e?.kx && w.q.e.kx.some(X => { if (!X.tutup) return false; const s = garisRel(w.q, X)[0] + 1 - w.s; return s > 0 && s < 1.6; });
