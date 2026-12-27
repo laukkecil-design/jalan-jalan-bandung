@@ -1,0 +1,35 @@
+// Ikon tiap kecamatan: bangunan yang membuat orang langsung tahu sedang berada di mana. [nama, x, z, ciri]
+const IKON = {
+  'Cicendo': [['Istana Plaza', -1557, -21, 'Mal di simpang Pasirkaliki dan Pajajaran.'], ['Bandara Husein Sastranegara', -3431, -220, 'Bandara lama di tengah kota.'], ['Stasiun Bandung', -1020, 789, 'Stasiun utama, gedung lamanya bergaya art deco.'], ['PT Dirgantara Indonesia', -3180, -911, 'Pabrik pesawat di sisi landasan.']],
+  'Andir': [['Pasar Baru Trade Center', -738, 1172, 'Pusat kain dan busana di Otista.'], ['Pasar Andir Trade Center', -2274, 1254, 'Pasar tua di Jalan Sudirman.'], ['23 Paskal Shopping Center', -1846, 1089, 'Mal terbuka di Pasirkaliki.'], ['Pasar Ciroyom', -2606, 884, 'Pasar sayur dan ikan yang hidup sejak dini hari.']],
+  'Bandung Kulon': [['Pasar Cijerah', -5104, 2259, 'Pasar warga di barat kota.'], ['Sentra kain Cigondewah', -4997, 4183, 'Deretan toko kain kiloan.']],
+  'Bojongloa Kaler': [['Festival Citylink', -2633, 2504, 'Mal besar di Jalan Peta.']],
+  'Astanaanyar': [['Taman Tegallega', -730, 3430, 'Lapangan luas, lautan lampion tiap malam.'], ['Museum Sri Baduga', -812, 3423, 'Museum negeri beratap julang ngapak.'], ['Pasar Astana Anyar', -1080, 2692, 'Pasar burung dan barang bekas.']],
+  'Regol': [['Monumen Bandung Lautan Api', -671, 3039, 'Kobaran api 45 meter di Tegallega.'], ['Yogya Kepatihan', -594, 1905, 'Toserba di kawasan belanja lama.'], ['King\'s Shopping Centre', -663, 1842, 'Pusat belanja lama di Kepatihan.']],
+  'Babakan Ciparay': [['Pasar Induk Caringin', -3252, 4100, 'Truk sayur datang tiap malam.'], ['Miko Mall', -3393, 5885, 'Mal di Jalan Kopo.']],
+  'Bojongloa Kidul': [['Terminal Leuwipanjang', -1875, 4275, 'Terminal bus antarkota.'], ['Tugu Sepatu Cibaduyut', -1754, 4489, 'Gerbang kampung perajin sepatu.'], ['RS Immanuel', -1689, 3231, 'Rumah sakit tua di Jalan Kopo.']],
+  'Bandung Kidul': [['Pasar Kordon', 3110, 5290, 'Pasar warga di Buah Batu selatan.'], ['Hotel Lingga', 1750, 4813, 'Penanda Jalan Soekarno-Hatta.'], ['Yogya Batununggal', 2164, 5626, 'Toserba di gerbang komplek Batununggal.'], ['Panghegar Waterboom', 1322, 6082, 'Kolam renang keluarga.']],
+  'Rancasari': [['Lotte Mart', 6589, 3796, 'Toko grosir besar di Soekarno-Hatta.'], ['RS Al Islam', 6437, 3584, 'Rumah sakit di Soekarno-Hatta.'], ['Depo Bangunan', 6692, 3700, 'Toko bahan bangunan raksasa.']],
+  'Buahbatu': [['Metro Indah Mall', 5264, 4107, 'Mal di Margahayu Raya.'], ['Universitas Islam Nusantara', 3658, 4332, 'Kampus di Soekarno-Hatta.']],
+  'Gedebage': [['Masjid Raya Al Jabbar', 10445, 4603, 'Masjid terapung dengan atap bersisik.'], ['Stadion GBLA', 11249, 5807, 'Kandang Persib berkulit putih.'], ['Summarecon Mall Bandung', 9542, 5291, 'Mal terbesar di Bandung timur.'], ['Polda Jawa Barat', 10252, 3310, 'Gerbang bata di Soekarno-Hatta.']],
+  'Cibiru': [['UIN Sunan Gunung Djati', 11644, 2885, 'Kampus di Jalan A.H. Nasution.'], ['Teras Sunda Cibiru', 11036, 2125, 'Panggung seni beratap bambu.'], ['Transmart Cipadung', 11143, 2099, 'Toserba besar di timur.']],
+  'Panyileukan': [['Pasar Cimol Gedebage', 9562, 2808, 'Surga baju bekas.'], ['Universitas Muhammadiyah Bandung', 10758, 3423, 'Kampus tinggi di Soekarno-Hatta.']],
+  'Cinambo': [['Ubertos', 9479, 841, 'Mal pertama di Ujungberung.']],
+  'Lengkong': [['Hotel Savoy Homann', -60, 1710, 'Hotel art deco berombak.'], ['Hotel Horison', 1574, 3216, 'Hotel di Pelajar Pejuang 45.'], ['Universitas Pasundan Lengkong', 190, 2485, 'Kampus di Lengkong Besar.']],
+  'Batununggal': [['Trans Studio Bandung', 2725, 1982, 'Taman hiburan dalam gedung.'], ['Kiara Artha Park', 3276, 1103, 'Air mancur menari di malam hari.']],
+  'Kiaracondong': [['Terminal Cicaheum', 5104, -461, 'Terminal bus ke arah timur.'], ['Stasiun Kiaracondong', 3946, 2074, 'Stasiun kereta ekonomi.'], ['PT Pindad', 3965, 3027, 'Pabrik alat berat dan kendaraan.'], ['Pasar Kiaracondong', 3757, 2180, 'Pasar padat di bawah jalan layang.'], ['Bandung Trade Mall', 3602, 551, 'Mal di Jalan Ibrahim Adjie.']],
+  'Arcamanik': [['Stadion Arcamanik', 6860, 467, 'Pusat olahraga Jawa Barat.'], ['Lapas Sukamiskin', 7120, -167, 'Bangunan kolonial di Jalan A.H. Nasution.']],
+  'Antapani': [['Jembatan Pelangi Antapani', 4640, 1010, 'Jalan layang bercat warna-warni.'], ['Griya Antapani', 4962, 1211, 'Toserba di tengah Antapani.'], ['RS Hermina Arcamanik', 6154, -249, 'Rumah sakit di Jalan A.H. Nasution.']],
+  'Sumur Bandung': [['Jalan Braga', -172, 1289, 'Jalan batu dengan toko tua.'], ['Gedung Merdeka', -143, 1626, 'Tempat Konferensi Asia Afrika.'], ['Balai Kota Bandung', -130, 481, 'Kantor wali kota dan tamannya.'], ['Pasar Kosambi', 1226, 1408, 'Pasar dengan ruang kreatif di lantai atas.']],
+  'Bandung Wetan': [['Gedung Sate', 860, -488, 'Lambang Jawa Barat dengan tusuk sate di puncak.'], ['Lapangan Gasibu', 789, -566, 'Lintasan lari di depan Gedung Sate.'], ['Bandung Indah Plaza', -25, 234, 'Mal di Jalan Merdeka.'], ['Balubur Town Square', -197, -849, 'Pusat alat tulis di bawah Pasupati.']],
+  'Ujungberung': [['Alun-alun Ujungberung', 10007, 836, 'Alun-alun dengan panggung seni benjang.'], ['Masjid Besar Ujungberung', 9962, 800, 'Masjid tua di sisi alun-alun.'], ['Pasar Ujungberung', 10110, 799, 'Pasar warga di jalan raya timur.']],
+  'Mandalajati': [['Borma Pasir Impun', 7174, -217, 'Toserba di kaki Pasir Impun.'], ['Nasution Square', 6106, -299, 'Deret ruko di Jalan A.H. Nasution.']],
+  'Cibeunying Kidul': [['Gateway Apartment', 3754, 40, 'Menara kembar di Cicadas.'], ['Universitas Widyatama', 3796, -941, 'Kampus di Cikutra.']],
+  'Cibeunying Kaler': [['Pusdai', 1652, -615, 'Pusat dakwah Jawa Barat.'], ['Museum Geologi', 1157, -601, 'Museum fosil dan batuan.'], ['Itenas', 2873, -1012, 'Kampus di Jalan P.H.H. Mustofa.']],
+  'Coblong': [['Institut Teknologi Bandung', -69.5, -1477, 'Aula beratap julang ngapak.'], ['Cihampelas Walk', -640, -1375, 'Mal terbuka yang teduh.'], ['Kebun Binatang Bandung', -334, -1790, 'Kebun binatang di Tamansari.'], ['RS Borromeus', 231, -1340, 'Rumah sakit tua di Dago.']],
+  'Sukasari': [['Villa Isola', -1804, -5030, 'Vila art deco melengkung di kampus UPI.']],
+  'Cidadap': [['Universitas Katolik Parahyangan', -661, -3588, 'Kampus di Ciumbuleuit.'], ['Padma Hotel', -220, -4621, 'Hotel di tepi lembah.'], ['The Gaia Hotel', -1161, -6924, 'Hotel di jalan menuju Lembang.']],
+  'Sukajadi': [['Paris Van Java', -1563, -1738, 'Mal terbuka bergaya Eropa.'], ['RS Hasan Sadikin', -1293, -918, 'Rumah sakit rujukan Jawa Barat.'], ['Bio Farma', -1168, -827, 'Pabrik vaksin sejak 1890.'], ['Universitas Kristen Maranatha', -3377, -2164, 'Kampus di Surya Sumantri.']]
+};
+const kecTeks = k => 'Kec. ' + sebutKec(k);
+let kecKini = null; function tandaKec(X, Z) { const k = kecDi(X, Z); if (k !== kecKini) { kecKini = k; $('kec').textContent = k ? kecTeks(k) : ''; } }
