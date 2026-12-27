@@ -63,6 +63,9 @@
     const q = ukurHalaman(s), f = q ? q.z : 0, t = q ? q.nx * tx + q.nz * tz : 0; if (t > .7) u1 += f; else if (t < -.7) u0 -= f; const g = GAYA_PAGAR[[1, 2, 5, 9, 10, 6][Math.floor(s.h(241) * 6)] + GAYA_PAGAR.length - 11], N = Math.max(1, Math.round((u1 - u0) / 2.6)), Q = []; for (let i = 0; i <= N; i++) { const u = u0 + (u1 - u0) * i / N, x = tx * u + nx * d, z = tz * u + nz * d; let k = 0; for (let v = .3; v < 3; v += .2) if (diJalan(x + nx * v, z + nz * v, .22)) { k = v - .1; break; } Q.push(k > .4 ? [x + nx * k, z + nz * k] : null); }
     for (let i = 0; i < N; i++) { const a = Q[i], e = Q[i + 1]; if (!a || !e) continue; const X = (a[0] + e[0]) / 2, Z = (a[1] + e[1]) / 2; if (hitWall(X, Z, .1) || diAspal(X, Z)) continue; ruasPagar(g, ...a, ...e); } };
   // jaringan listrik bawah tanah: tiang kabel di Summarecon diganti pohon muda
-  const c0 = cell; cell = function (k) { const d = CELLS[k]; if (d && d.f && !d.slt && siap(k)) { d.slt = 1; const [i, j] = k.split(',').map(Number); if (TANPAKABEL(i * CS + 75, j * CS + 75)) for (const f of d.f) if (f[3] === 2) f[3] = 0; } return c0(k); };
+  // Jl. Buah Batu dari Laswi sampai Soekarno-Hatta: kabel udara dan sekitar 270 tiang sudah diturunkan Pemkot akhir 2025
+  const BEBASKABEL = e => /^Jl\. Buah ?Batu$/i.test(e.n || '') && e.p[0][1] < 4960;
+  TROTOAR.tanpaKabel = e => { const m = e.p[e.p.length >> 1]; return BEBASKABEL(e) || TANPAKABEL(m[0], m[1]); };
+  const c0 = cell; cell = function (k) { const d = CELLS[k]; if (d && d.f && !d.slt && siap(k)) { d.slt = 1; const [i, j] = k.split(',').map(Number); if (TANPAKABEL(i * CS + 75, j * CS + 75)) for (const f of d.f) if (f[3] === 2) f[3] = 0; const L = (EI[k] || []).filter(BEBASKABEL); if (L.length) { let n = 0; for (const f of d.f) if (f[3] === 2) { const x = i * CS + f[0] / 10, z = j * CS + f[1] / 10, q = nearEdge(x, z, BEBASKABEL); if (q && q.d < q.e.w / 2 + 6) f[3] = n++ % 3 ? 0 : 6; } } } return c0(k); };
   window.SELATAN = { KLS, klaster, WIL, diKotak };
 }
