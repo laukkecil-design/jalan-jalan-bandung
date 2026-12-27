@@ -119,6 +119,12 @@ function sign(text, x, y, z, w, h, bg = '#12454f', fg = '#fff', ry = 0, group = 
   m.applyMatrix4(base.clone().multiply(new T.Matrix4().makeRotationY(ry).setPosition(x, y + h / 2, z))); if (one) m.position.y += KT.h ?? tinggi(m.position.x, m.position.z); group.add(m); m.material.userData.n++; return m;
 }
 function freeSigns(g) { g.traverse(o => { const u = o.material?.userData; if (u?.k && --u.n <= 0) { delete texCache[u.k]; o.material.map.dispose(); o.material.dispose(); } }); }
+// benda sementara (avatar lama, arena permainan) dibuang tuntas dari kartu grafis. Bahan bersama tidak dibuang supaya program gambar tidak disusun ulang; geometri atau gambar bersama yang ikut terbuang dikirim lagi sendiri saat dipakai
+const GAMBAR_BAHAN = ['map', 'emissiveMap', 'bumpMap', 'normalMap', 'roughnessMap', 'alphaMap'];
+function buangObjek(r, simpanGambar) {
+  if (!r) return; r.removeFromParent(); freeSigns(r); const tetap = new Set(Object.values(MAT));
+  r.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); o.skeleton?.dispose(); if (simpanGambar) return; for (const m of [].concat(o.material || [])) if (!tetap.has(m) && !m.userData.k) for (const n of GAMBAR_BAHAN) m[n]?.dispose(); });
+}
 // ---------- Tabrakan ----------
 // tapak padat mengikuti putaran dan skala yang sedang berlaku
 function solid(x, z, w, d, h = 6) { const e = base.elements, q = []; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const X = x + a * w / 2, Z = z + b * d / 2; q.push(e[0] * X + e[8] * Z + e[12], e[2] * X + e[10] * Z + e[14]); } CW.push(poly(q, h * e[5])); }
