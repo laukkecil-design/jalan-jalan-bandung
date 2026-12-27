@@ -22,24 +22,30 @@ function catatTegak(geo, layer) {
   const y0 = m[13] + b.min.y * m[5], y1 = m[13] + b.max.y * m[5]; if (y0 > .75 || y1 < 1.35 || y0 < -3) return; const a = Math.hypot(m[0], m[2]), c = Math.hypot(m[8], m[10]), w = (b.max.x - b.min.x) * a, d = (b.max.z - b.min.z) * c; if (w > 1.6 || d > 1.6 || w < .02 || d < .02) return;
   TEGAK.push([m[12], m[14], m[0] / a, m[2] / a, Math.max(w, .1) / 2, Math.max(d, .1) / 2, y1]);
 }
+const _s = new T.Vector3(), WARNAC = new Map(), warnaC = k => { let q = WARNAC.get(k); if (!q) { _c.set(k); q = [_c.r, _c.g, _c.b]; if (typeof k === 'string') { if (WARNAC.size > 6000) WARNAC.clear(); WARNAC.set(k, q); } } return q; };
+// dipanggil puluhan ribu kali per petak: hitungan ditulis langsung, tanpa objek baru, supaya petak kota jadi lebih cepat di HP
 function put(geo, col, x, y, z, sx, sy, sz, layer = 'solid', ry = 0, rx = 0, rz = 0) {
   if (chromeAs && layer === 'chrome') layer = chromeAs;
-  _m.compose(_v.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), new T.Vector3(sx, sy, sz)).premultiply(base);
+  _m.compose(_v.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz)).premultiply(base);
   const k = layer;
-  if (TEGAK && !whole && sy > .7) catatTegak(geo, layer);
+  if (TEGAK && !whole && sy > .7) catatTegak(geo, layer); geo = HEMAT.pilih(geo, Math.max(sx, sy, sz));
   const o = out[k] || (out[k] = { p: [], n: [], c: [], t: [], layer }), us = UVS[layer], at4 = layer === 'glass' || layer === 'shop';
-  _n.getNormalMatrix(_m); _c.set(at4 ? '#fff' : col); const v4 = at4 ? layer === 'glass' && winV >= 0 ? winV : Math.floor(hash(Math.round(base.elements[12] * 3), Math.round(base.elements[14] * 3)) * 4) : 0;
-  const P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv, b = geo.boundingBox, h = b.max.y - b.min.y || 1;
-  for (let i = 0; i < P.count; i++) {
-    const s = layer === 'solid' || layer === 'wall' ? .82 + .18 * (P.getY(i) - b.min.y) / h : 1;
-    _v.fromBufferAttribute(P, i).applyMatrix4(_m); const X = _v.x, Y = _v.y, Z = _v.z; o.p.push(X, Y, Z);
-    _v.fromBufferAttribute(N, i).applyMatrix3(_n).normalize(); o.n.push(_v.x, _v.y, _v.z); o.c.push(_c.r * s, _c.g * s, _c.b * s);
+  _n.getNormalMatrix(_m); const [cr, cg, cb] = warnaC(at4 ? '#fff' : col), v4 = at4 ? layer === 'glass' && winV >= 0 ? winV : Math.floor(hash(Math.round(base.elements[12] * 3), Math.round(base.elements[14] * 3)) * 4) : 0;
+  const A = geo.attributes, U = A.uv, b = geo.boundingBox, h = b.max.y - b.min.y || 1, by = b.min.y, n = A.position.count, m = _m.elements, q = _n.elements, op = o.p, on = o.n, oc = o.c, ot = o.t, teduh = layer === 'solid' || layer === 'wall';
+  const m0 = m[0], m1 = m[1], m2 = m[2], m4 = m[4], m5 = m[5], m6 = m[6], m8 = m[8], m9 = m[9], m10 = m[10], m12 = m[12], m13 = m[13], m14 = m[14], q0 = q[0], q1 = q[1], q2 = q[2], q3 = q[3], q4 = q[4], q5 = q[5], q6 = q[6], q7 = q[7], q8 = q[8];
+  const P = datar3(A.position), N = datar3(A.normal), T2 = U && (!us || at4) ? datar3(U) : null;
+  for (let i = 0, j = 0; i < n; i++, j += 3) {
+    const a = P[j], e = P[j + 1], f = P[j + 2], X = m0 * a + m4 * e + m8 * f + m12, Y = m1 * a + m5 * e + m9 * f + m13, Z = m2 * a + m6 * e + m10 * f + m14, s = teduh ? .82 + .18 * (e - by) / h : 1; op.push(X, Y, Z);
+    const g = N[j], r = N[j + 1], t = N[j + 2]; let u = q0 * g + q3 * r + q6 * t, v = q1 * g + q4 * r + q7 * t, w = q2 * g + q5 * r + q8 * t; const L = 1 / (Math.sqrt(u * u + v * v + w * w) || 1); u *= L; v *= L; w *= L; on.push(u, v, w); oc.push(cr * s, cg * s, cb * s);
     if (us) { // proyeksi mendatar dan searah kemiringan, ukuran dalam meter
-      let tx = _v.z, tz = -_v.x, l = Math.hypot(tx, tz); if (l < .05) { o.t.push(X * us, -Z * us); continue; } tx /= l; tz /= l;
-      o.t.push((X * tx + Z * tz) * us, (X * _v.y * tz + Y * (_v.z * tx - _v.x * tz) - Z * _v.y * tx) * us);
-    } else if (at4) o.t.push((U.getX(i) * .98 + .01 + v4) / 4, U.getY(i)); else o.t.push(U ? U.getX(i) : 0, U ? U.getY(i) : 0);
+      let tx = w, tz = -u, l = Math.sqrt(tx * tx + tz * tz); if (l < .05) { ot.push(X * us, -Z * us); continue; } tx /= l; tz /= l;
+      ot.push((X * tx + Z * tz) * us, (X * v * tz + Y * (w * tx - u * tz) - Z * v * tx) * us);
+    } else if (at4) ot.push((T2[i * 2] * .98 + .01 + v4) / 4, T2[i * 2 + 1]); else T2 ? ot.push(T2[i * 2], T2[i * 2 + 1]) : ot.push(0, 0);
   }
 }
+// bola pembatas dihitung langsung dari deret angka (hasil sama dengan computeBoundingSphere, tanpa panggilan per titik)
+function batasBola(g) { const a = g.attributes.position.array, n = a.length; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < n; i += 3) { const x = a[i], y = a[i + 1], z = a[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; } const X = (x0 + x1) / 2, Y = (y0 + y1) / 2, Z = (z0 + z1) / 2; let m = 0; for (let i = 0; i < n; i += 3) { const x = a[i] - X, y = a[i + 1] - Y, z = a[i + 2] - Z, d = x * x + y * y + z * z; if (d > m) m = d; } g.boundingSphere = new T.Sphere(new T.Vector3(X, Y, Z), Math.sqrt(m)); }
+const datar3 = a => { if (!a.isInterleavedBufferAttribute && !a.normalized) return a.array; const q = a.itemSize, r = new Float32Array(a.count * q); for (let i = 0; i < a.count; i++) for (let k = 0; k < q; k++) r[i * q + k] = a.getComponent ? a.getComponent(i, k) : [a.getX(i), a.getY(i), q > 2 ? a.getZ(i) : 0][k]; return r; };
 // satu lapisan petak kota menjadi mesh; lapisan besar dipecah. Pada HP lemah data dipadatkan (arah 4 bita, warna 4 bita) dan salinannya di memori dibuang setelah terkirim
 function flushLapis(group, k, tunda) {
   const o = out[k], N = o.p.length / 3, X = LEMAH.on ? 24000 : 60000, B = N > X * 1.5 ? Math.ceil(N / Math.ceil(N / X) / 3) * 3 : N; if (!N) { delete out[k]; return true; }
@@ -47,7 +53,7 @@ function flushLapis(group, k, tunda) {
     const g = new T.BufferGeometry(), b = Math.min(N, a + B), s = (l, q) => B === N ? l : l.slice(a * q, b * q); g.setAttribute('position', new T.Float32BufferAttribute(s(o.p, 3), 3)); g.setAttribute('uv', new T.Float32BufferAttribute(s(o.t, 2), 2));
     if (LEMAH.on) for (const [n, l, A, m] of [['normal', o.n, Int8Array, 127], ['color', o.c, Uint8Array, 255]]) { const d = new A((b - a) * 4); for (let i = a, j = 0; i < b; i++, j += 4) { d[j] = l[i * 3] * m; d[j + 1] = l[i * 3 + 1] * m; d[j + 2] = l[i * 3 + 2] * m; } g.setAttribute(n, new T.InterleavedBufferAttribute(new T.InterleavedBuffer(d, 4), 3, 0, true)); }
     else { g.setAttribute('normal', new T.Float32BufferAttribute(s(o.n, 3), 3)); g.setAttribute('color', new T.Float32BufferAttribute(s(o.c, 3), 3)); }
-    g.computeBoundingSphere(); if (LEMAH.on) for (const n in g.attributes) { const q = g.attributes[n], d = q.data || q; d.onUpload(function () { this.array = null; }); }
+    batasBola(g); if (LEMAH.on) for (const n in g.attributes) { const q = g.attributes[n], d = q.data || q; d.onUpload(function () { this.array = null; }); }
     const m = new T.Mesh(g, MAT[k]); m.castShadow = !FLAT.has(k); m.receiveShadow = true; if (k === 'lubang') m.renderOrder = -10; if (tunda) { m.visible = false; TAMPIL.push(m); } group.add(m); if (tunda && a + B < N) { o.a = a + B; return false; }
   } delete out[k]; return true;
 }
@@ -79,7 +85,7 @@ function box(x, y, z, w, h, d, c, l, ry) {
 const ball = (x, y, z, r, c, sy = 1, l) => put(G.ball, c, x, y, z, r, r * sy, r, l);
 const blob = (x, y, z, r, c, sy = .8) => put(G.blob, c, x, y, z, r, r * sy, r, 'solid', rnd(6));
 function cyl(x, y, z, rt, rb, h, c, seg = 10, l, rx = 0, rz = 0) {
-  if (seg >= 6 && !whole && Math.max(rt, rb) > .5) seg = Math.max(seg, 18);
+  if (seg >= 6 && !whole && Math.max(rt, rb) > .5) seg = Math.max(seg, 18); if (seg > 4) seg = sisiHemat(Math.max(rt, rb), seg);
   const k = [rt, rb, seg].join(); const g = G.cyl[k] || (G.cyl[k] = flat(new T.CylinderGeometry(rt, rb, 1, seg)));
   put(g, c, x, y + h / 2, z, 1, h, 1, l, 0, rx, rz);
 }

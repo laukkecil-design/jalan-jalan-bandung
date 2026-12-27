@@ -152,5 +152,5 @@ function lampuAcara() { const o = []; for (const k of ['lesehan', 'pasar']) { co
 { const p0 = pohonPetak; pohonPetak = function (c, s, det) {
   p0(c, s, det); if (c.oz > -2700 || (c.d.b || []).length > 60) return; const n = Math.round((touch ? 7 : 15) * Math.max(.35, 1 - (c.d.b || []).length / 75)), l = [];
   for (let i = 0; i < n; i++) { const x = c.ox + hash(c.i * 31 + i * 7, c.j * 17 + i) * CS, z = c.oz + hash(c.j * 13 + i, c.i * 29 + i * 11) * CS; l.push([x, z, .62 + hash(i * 5 + c.i, c.j) * .55]); }
-  s.push(() => { for (const [x, z, k] of l) { if (lapang(x, z) || airDi(x, z) || diRel(x, z) || diJalan(x, z, 3.2) || hitWall(x, z, 5.5) || KEEP.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + 3)) continue; if (det) tree(x, z, k); else farTree(x, z, k, hueOf(x, z)); } });
+  s.push(() => { for (const [x, z, k] of l) { if (lapang(x, z) || airDi(x, z) || diRel(x, z) || diJalan(x, z, 3.2) || hitWall(x, z, 5.5) || dekatKeep(x, z).some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + 3)) continue; if (det) tree(x, z, k); else farTree(x, z, k, hueOf(x, z)); } });
 }; }

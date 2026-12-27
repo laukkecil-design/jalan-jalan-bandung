@@ -14,6 +14,6 @@
       L.forEach(([o, y], i) => { let p; const t0 = y < 7 ? .9 + (i % 3) * .35 : .75; for (let i2 = 0; i2 <= n; i2++) { const t = i2 / n, v = [a[0] + (b[0] - a[0]) * t + s * o, y - Math.sin(t * PI) * t0 * Math.min(1, bd / 40), a[1] + (b[1] - a[1]) * t + g * o]; if (p) wire(p, v); p = v; } }); } } };
   // tembok beton pabrik di kedua sisi jalan kawasan industri (foto Mekarmulya: tembok kusam dengan kolom dan kawat di atasnya)
   const JI = /Kawasan Industri|Kawasan Pergudangan/i, tembokI = c => { for (const e of EI[c.k] || []) { if (!JI.test(e.n) || e.up) continue; for (const sd of [-1, 1]) for (let s = 2; s < e.total - 2; s += 3) { const p = onEdge(e, s + 1.5), o = (e.w / 2 + 4.6) * sd, x = p[0] + p[3] * o, z = p[1] - p[2] * o; if (ck(x, z) !== c.k || diJalan(x, z, 1.6) || diAspal(x, z) || diAir(x, z) || diRel(x, z) || hitWall(x, z, .9)) continue; at(x, z, Math.atan2(-p[3], p[2]), () => { box(0, 0, 0, 3.02, 2.1, .16, '#b3afa3', 'wall'); box(1.5, 0, 0, .3, 2.35, .3, '#9d998d', 'solid'); box(0, 2.1, 0, 3.02, .08, .24, '#8e8a80', 'solid'); solid(0, 0, 3, .2, 2.1); }); } } };
-  const r0 = relPetak; relPetak = function (c, det) { r0(c, det); if (det) emper(c), tembokI(c); };
+  const r0 = relPetak; relPetak = sambungRel(sambungRel(r0, function (c, det) { if (det) emper(c); }), function (c, det) { if (det) tembokI(c); });
   TROTOAR.emper = emper;
 }

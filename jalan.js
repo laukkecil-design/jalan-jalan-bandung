@@ -64,7 +64,7 @@ const lapangJ = (x, z, a, w) => { for (const u of [-w, 0, w]) { const X = x + Ma
 const tepiAspal = (x, z) => [-.6, 0, .6].some(u => diJalan(x + u, z, .1) || diJalan(x, z + u, .1));
 const slotAsliJ = slotProps; slotProps = function (c, f, poles) {
   const x = c.ox + f[0] / 10, z = c.oz + f[1] / 10; if (f.J === undefined) f.J = sifatJalan(x, z); const J = f.J; if (!J) return slotAsliJ(c, f, poles);
-  const [, , deg, k, rm, zn] = f, a = deg * PI / 180, dx = Math.sin(a), dz = Math.cos(a), h = hash(Math.round(x * 3), Math.round(z * 3)); if (diAir(x, z) || luarK(x, z) || KEEP.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2])) return;
+  const [, , deg, k, rm, zn] = f, a = deg * PI / 180, dx = Math.sin(a), dz = Math.cos(a), h = hash(Math.round(x * 3), Math.round(z * 3)); if (diAir(x, z) || luarK(x, z) || dekatKeep(x, z).some(q => Math.hypot(q[0] - x, q[1] - z) < q[2])) return;
   let D = 0; for (const d of [1.45, 1.1, .82]) if (lapangJ(x - dx * d, z - dz * d, a, .85)) { D = d; break; } const px = x - dx * D, pz = z - dz * D;
   if (J.lantai && k % 2) { let l = 0; for (let d = .2; d < 2.3; d += .3) { const g = groundY(x - dx * d, z - dz * d); if (g < .12 || g > .3 || hitWall(x - dx * d, z - dz * d, .05)) break; l = d; } if (l > .5) strip(x + dx * .3, z + dz * .3, x - dx * l, z - dz * l, 1.5, .184, J.lantai[(k >> 1) % J.lantai.length], 'andesite'); }
   if (slotTree(f)) { if (lapang(x, z)) return; if (J.pohon !== 0) { const s = (zn === 1 ? .72 : .95) * (J.s || 1); if (J.cemara && h < J.cemara) cemaraJ(x, z, s * .95); else { pitaPutih = J.pita === 'putih'; shade(x - dx * .1, z - dz * .1, s, dx, dz, J === RIMBUN ? 'rain' : kindOf(x, z)); pitaPutih = 0; } if (J.pita && J.pita !== 'putih') pitaBatang(x - dx * .1, z - dz * .1, s); if (J.isi.includes('semak') && D) at(px, pz, a, () => PJ.semak()); return; } if (J.lampion && k !== 4) return lampion(x, z, a, h); }
@@ -83,10 +83,10 @@ function tendaMakan(c) {
     g.position.set(X, 0, Z); g.rotation.y = a; g.visible = buka16(); g.userData.malam = 1; c.detJ.g.add(g); (c.mlm || (c.mlm = [])).push(g); }
 }
 let mlmT = 0; function malamJalan(dt) { if ((mlmT -= dt) > 0) return; mlmT = 1.2; const v = buka16(); for (const k in cells) { const c = cells[k]; if (!c.mlm) continue; if (!c.det && !c.detJ) { c.mlm = null; continue; } for (const g of c.mlm) g.visible = v; } }
-const relAsliJ = relPetak; relPetak = function (c, det) {
-  relAsliJ(c, det); if (!det) return; c.mlm = null; if (c.detJ) tendaMakan(c);
+const relAsliJ = relPetak; relPetak = sambungRel(relAsliJ, function (c, det) {
+  if (!det) return; c.mlm = null; if (c.detJ) tendaMakan(c);
   for (const e of EI[c.k] || []) if (e.n === 'Jl. Rakata') for (let s = 14; s < e.total - 8; s += 23) { const q = onEdge(e, s), sd = Math.round(s / 23) % 2 ? 1 : -1, o = e.w / 2 + .7, x = q[0] + q[3] * o * sd, z = q[1] - q[2] * o * sd; if (ck(q[0], q[1]) !== c.k || diJalan(x, z, .2) || hitWall(x, z, .15) || luarK(x, z)) continue; bugenvil(x, z, .8 + hash(s | 0, e.i % 97) * .35); }
-};
+});
 // separator (jalan bernama sama di belakang jalur hijau): hanya pohon, lampu, tiang, dan semak; tidak ada motor parkir, gerobak, atau bangku
 function diMedian(x, z, dx, dz) {
   const e0 = nearEdge(x + dx * 1.2, z + dz * 1.2, e => !e.up); if (!e0 || !e0.e.ow || !e0.e.n) return false;

@@ -10,7 +10,7 @@
       // tanah dan rumput liar menumpuk di tepi luar
       if (g < .6) { const f = .35 + g * .5, m = (a, b) => a + (b - a) * (1 - f), E_ = [m(A[0], D[0]), .088, m(A[2], D[2])], F = [m(B[0], C_[0]), .088, m(B[2], C_[2])], D2 = [D[0], .088, D[2]], C2 = [C_[0], .088, C_[2]], u = g < .3 ? '#8b8063' : '#93887a'; sd > 0 ? Q4('tanah', E_, F, C2, D2, u) : Q4('tanah', D2, C2, F, E_, u); } } p = q; }
   } } };
-  const r0 = relPetak; relPetak = function (c, det) { r0(c, det); if (!det) bahu(c); };
+  const r0 = relPetak; relPetak = sambungRel(r0, function (c, det) { if (!det) bahu(c); });
 }
 // Pagar dan tembok menerus di tepi jalan pada lahan yang tidak dibangun: di foto hampir semua kaveling kosong, kebun, dan halaman pabrik dibatasi tembok, seng, pagar besi putih, atau pagar hidup.
 {
@@ -27,9 +27,9 @@
   const ringDi = (c, x, z) => { const X = (x - c.ox) * 10, Z = (z - c.oz) * 10; for (const k of ['p', 't', 'g', 's', 'n', 'l']) for (const r of c.d[k] || []) if (inRing(r[0], X, Z)) return 1; return 0; };
   const pagarTepi = c => { for (const e of EI[c.k] || []) { if (e.up || e.closed || e.pl || !e.n || /Tol|Taman|Alun/.test(e.n)) continue; const n0 = e.n.replace(/^Jl\. /, ''), dasar = KHAS[n0]; if (dasar === undefined && (e.out || e.c > 4 || e.c < 1 || e.w < 5.2)) continue; for (const sd of [-1, 1]) for (let i = 0, N = Math.floor((e.total - 6) / 3); i < N; i++) { const q = onEdge(e, 3 + (i + .5) * 3), o = (e.w / 2 + 2.75) * sd, x = q[0] + q[3] * o, z = q[1] - q[2] * o; if (ck(x, z) !== c.k) continue; const v = LAHANN.di(q[0] + q[3] * (o + 6 * sd), q[1] - q[2] * (o + 6 * sd)); if (dasar === undefined && (!v || v === 2 || v === 5)) continue;
     const ru = Math.floor(i / 9), h = hash(e.i % 941 + ru * 7, sd > 0 ? 5 : 17), g = dasar !== undefined && h < .8 ? dasar : v === 1 ? (h < .4 ? 4 : h < .7 ? 0 : h < .85 ? 2 : -1) : h < .34 ? 0 : h < .58 ? 1 : h < .76 ? 2 : h < .88 ? 3 : 4; if (g < 0 || i % 9 === 4) continue; // celah masuk tiap 27 m
-    let buruk = 0; for (const [a, b] of dasar === undefined ? [[0, 0], [1.4, 0], [-1.4, 0], [0, .9], [0, -.9]] : [[0, 0], [1.2, 0], [-1.2, 0]]) { const X = x + q[2] * a + q[3] * b, Z = z + q[3] * a - q[2] * b; if (hitWall(X, Z, dasar === undefined ? .45 : .22) || diJalan(X, Z, dasar === undefined ? 1.1 : .5) || diAspal(X, Z) || diAir(X, Z) || diRel(X, Z) || (dasar === undefined && lapang(X, Z)) || groundY(X, Z) > .3) { buruk = 1; break; } } if (buruk || ringDi(c, x, z) || KEEP.some(k => Math.hypot(k[0] - x, k[1] - z) < k[2] + 2)) continue;
+    let buruk = 0; for (const [a, b] of dasar === undefined ? [[0, 0], [1.4, 0], [-1.4, 0], [0, .9], [0, -.9]] : [[0, 0], [1.2, 0], [-1.2, 0]]) { const X = x + q[2] * a + q[3] * b, Z = z + q[3] * a - q[2] * b; if (hitWall(X, Z, dasar === undefined ? .45 : .22) || diJalan(X, Z, dasar === undefined ? 1.1 : .5) || diAspal(X, Z) || diAir(X, Z) || diRel(X, Z) || (dasar === undefined && lapang(X, Z)) || groundY(X, Z) > .3) { buruk = 1; break; } } if (buruk || ringDi(c, x, z) || dekatKeep(x, z).some(k => Math.hypot(k[0] - x, k[1] - z) < k[2] + 2)) continue;
     at(x, z, Math.atan2(-q[3] * sd, q[2] * sd), () => { ruas(g, h); solid(0, 0, 3, g === 4 ? .6 : .2, g === 5 ? 1.2 : g === 1 || g === 3 ? 1.7 : 2); }); } } };
-  const r0 = relPetak; relPetak = function (c, det) { r0(c, det); if (det) pagarTepi(c); };
+  const r0 = relPetak; relPetak = sambungRel(r0, function (c, det) { if (det) pagarTepi(c); });
 }
 // Lapak semipermanen di tepi jalan pasar dan jalan warung: tiang kayu, atap seng atau terpal, meja dagangan (foto Ciroyom, Punclut, Setiabudi, Babakan Tarogong)
 {
@@ -39,9 +39,9 @@
     if (h < .55) put(G.box, ['#8a8478', '#7a5a44', '#6f7f88'][h * 9 % 3 | 0], 0, 2.32, .1, w + .5, .05, d + .8, 'seng', 0, .14); else put(G.box, TP[g * 5 | 0], 0, 2.32, .1, w + .4, .03, d + .8, 'paint', 0, .14);
     if (h * 7 % 1 < .6) box(0, .75, -d / 2, w, 1.55, .04, h * 13 % 1 < .5 ? TP[(g * 11 | 0) % 5] : '#5d4b39', 'paint'); box(0, 0, .1, w - .3, .78, d * .6, '#5f4a36', 'solid'); const n = LEMAH.on ? 2 : 5; for (let i = 0; i < n; i++) box(-1 + i * 2 / (n - 1), .78, .1 + (i % 2 - .5) * .3, .42, .16 + (h * 17 + i * .37) % .2, .36, BRG[(i + (g * 17 | 0)) % 6], 'solid'); };
   const deret = c => { for (const e of EI[c.k] || []) { const p = PASAR[(e.n || '').replace(/^Jl\. /, '')]; if (!p || e.up || e.closed) continue; for (const sd of [-1, 1]) for (let i = 0, N = Math.floor((e.total - 9) / 3.1); i < N; i++) { if (i % 6 === 5) continue; const h = hash(e.i % 929 + i * 3, sd > 0 ? 13 : 31), g = hash(i * 7 + 1, e.i % 919); if (h > p) continue; const q = onEdge(e, 4.5 + (i + .5) * 3.1), o = (e.w / 2 + .95) * sd, x = q[0] + q[3] * o, z = q[1] - q[2] * o; if (ck(x, z) !== c.k) continue;
-    let buruk = 0; for (const [a, b] of [[0, 0], [1.3, .6], [-1.3, .6], [1.3, -.6], [-1.3, -.6], [0, .6], [0, -.6]]) { const X = x + q[2] * a + q[3] * b, Z = z + q[3] * a - q[2] * b; if (hitWall(X, Z, .15) || diJalan(X, Z, .02) || diAir(X, Z) || diRel(X, Z)) { buruk = 1; break; } } if (buruk || KEEP.some(k => Math.hypot(k[0] - x, k[1] - z) < k[2] + 1)) continue;
+    let buruk = 0; for (const [a, b] of [[0, 0], [1.3, .6], [-1.3, .6], [1.3, -.6], [-1.3, -.6], [0, .6], [0, -.6]]) { const X = x + q[2] * a + q[3] * b, Z = z + q[3] * a - q[2] * b; if (hitWall(X, Z, .15) || diJalan(X, Z, .02) || diAir(X, Z) || diRel(X, Z)) { buruk = 1; break; } } if (buruk || dekatKeep(x, z).some(k => Math.hypot(k[0] - x, k[1] - z) < k[2] + 1)) continue;
     at(x, z, Math.atan2(-q[3] * sd, q[2] * sd), () => { lapak(h / p, g); solid(0, 0, 2.7, 1.3, 2.2); }); } } };
-  const r0 = relPetak; relPetak = function (c, det) { r0(c, det); if (det) deret(c); };
+  const r0 = relPetak; relPetak = sambungRel(r0, function (c, det) { if (det) deret(c); });
 }
 // Bangunan yang pada data peta sedikit masuk badan jalan digeser keluar (nomor bangunan, geser x, geser z dalam desimeter; hasil pindaian seluruh kota)
 {

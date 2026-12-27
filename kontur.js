@@ -74,11 +74,11 @@ const letakKisi = (l, v) => { let a = 0, b = l.length; while (a < b) { const m =
 function belah(P, ax, v) { const a = [], b = []; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], d = p[ax] - v, e = q[ax] - v; if (d <= 1e-5) a.push(p); if (d >= -1e-5) b.push(p); if (d < -1e-5 && e > 1e-5 || d > 1e-5 && e < -1e-5) { const t = d / (d - e), m = p.map((x, k) => x + (q[k] - x) * t); a.push(m); b.push(m); } } return [a, b]; }
 // garis diagonal kisi: x - z tetap, tiap 15 m
 function belahMiring(L) { const o = []; for (const P_ of L) { let a = 1e9, b = -1e9; for (const p of P_) { const d = p[0] - p[2]; a = Math.min(a, d); b = Math.max(b, d); } let S_ = [P_]; for (let q = Math.floor((a + 1e-4) / 15) * 15 + 15; q < b - 1e-4; q += 15) { const M = []; for (const s of S_) { const A = [], B = []; for (let i = 0; i < s.length; i++) { const p = s[i], r = s[(i + 1) % s.length], d = p[0] - p[2] - q, e = r[0] - r[2] - q; if (d <= 1e-5) A.push(p); if (d >= -1e-5) B.push(p); if (d < -1e-5 && e > 1e-5 || d > 1e-5 && e < -1e-5) { const t = d / (d - e), m = p.map((x, k) => x + (r[k] - x) * t); A.push(m); B.push(m); } } if (A.length > 2) M.push(A); if (B.length > 2) M.push(B); } S_ = M; } o.push(...S_); } return o; }
-function angkatPetak(c, kind, satu) {
+function angkatPetak(c, kind, satu, batas = Infinity) {
   const [GX, GZ] = garisKisi(c);
   if (kind === 'base' && !satu) { const o = bin('bumi'), t = (x, z, r) => { o.p.push(x, tinggiT(r, x, z) - (r && r.ax && !r.lereng ? .14 : .03), z); o.n.push(0, 1, 0); o.c.push(1, 1, 1); o.t.push(x, z); }, X = GX.filter(v => v >= c.ox && v <= c.ox + CS), Z = GZ.filter(v => v >= c.oz && v <= c.oz + CS), a = o.p.length / 3; for (let i = 0; i + 1 < X.length; i++) for (let j = 0; j + 1 < Z.length; j++) { const x0 = X[i], x1 = X[i + 1], z0 = Z[j], z1 = Z[j + 1]; if (x1 - x0 < .01 || z1 - z0 < .01) continue; const r = cariTeras((x0 + x1) / 2, (z0 + z1) / 2); if (!r && !(lereng(x0, z0) + lereng(x1, z1) + lereng(x0, z1) + lereng(x1, z0))) continue; t(x0, z0, r); t(x0, z1, r); t(x1, z1, r); t(x0, z0, r); t(x1, z1, r); t(x1, z0, r); } o.r = [[a, o.p.length / 3, 0]]; if (!o.p.length) delete out.bumi; }
-  if (satu === undefined) return; for (const k of [satu]) { const o = out[k], R_ = o.r || [], n = o.p.length / 3; let ri = 0; const N = { p: [], n: [], c: [], t: [] }; let ubah = false;
-    for (let i = 0; i < n; i += 3) {
+  if (satu === undefined) return; for (const k of [satu]) { const o = out[k], R_ = o.r || [], n = o.p.length / 3; const K = o.lj || { i: 0, ri: 0, N: { p: [], n: [], c: [], t: [] }, ubah: false }, N = K.N; let ri = K.ri, ubah = K.ubah;
+    for (let i = K.i; i < n; i += 3) { if (i % 180 === 0 && i > K.i && performance.now() > batas) { K.i = i; K.ri = ri; K.ubah = ubah; o.lj = K; return false; }
       while (ri < R_.length && i >= R_[ri][1]) ri++; if (ri < R_.length && i >= R_[ri][0]) { const h = R_[ri][2]; if (ubah) { for (let j = i; j < i + 3; j++) { N.p.push(o.p[j * 3], o.p[j * 3 + 1] + h, o.p[j * 3 + 2]); N.n.push(o.n[j * 3], o.n[j * 3 + 1], o.n[j * 3 + 2]); N.c.push(o.c[j * 3], o.c[j * 3 + 1], o.c[j * 3 + 2]); N.t.push(o.t[j * 2], o.t[j * 2 + 1]); } } else for (let j = i; j < i + 3; j++) o.p[j * 3 + 1] += h; continue; }
       if (!ubah) { ubah = true; for (const [q, w] of [['p', 3], ['n', 3], ['c', 3], ['t', 2]]) N[q] = o[q].slice(0, i * w); }
       let L = [[0, 1, 2].map(j => { const q = i + j; return [o.p[q * 3], o.p[q * 3 + 1], o.p[q * 3 + 2], o.n[q * 3], o.n[q * 3 + 1], o.n[q * 3 + 2], o.c[q * 3], o.c[q * 3 + 1], o.c[q * 3 + 2], o.t[q * 2], o.t[q * 2 + 1]]; })];
@@ -86,7 +86,7 @@ function angkatPetak(c, kind, satu) {
       if (c.oz < NAIK.z) L = belahMiring(L);
       for (const P_ of L) { let x = 0, z = 0; for (const p of P_) { x += p[0] / P_.length; z += p[2] / P_.length; } const r = diKontur(x, z) ? cariTeras(x, z) : adaKontur(x, z) ? null : 0, tt = r && r.ax && !r.lereng ? -.12 : 0; for (let q = 1; q + 1 < P_.length; q++) for (const p of [P_[0], P_[q], P_[q + 1]]) { N.p.push(p[0], p[1] + tt + (r === 0 ? 0 : tinggiT(r, p[0], p[2])), p[2]); N.n.push(p[3], p[4], p[5]); N.c.push(p[6], p[7], p[8]); N.t.push(p[9], p[10]); } }
     }
-    if (ubah) Object.assign(o, N); o.r = null; }
+    if (ubah) Object.assign(o, N); o.r = null; o.lj = null; } return true;
 }
 // ---------- Tembok penahan, pagar tepi, dan anak tangga ----------
 const BATUT = '#8f8a80', BETONT = '#c9c5ba';

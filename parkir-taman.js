@@ -18,6 +18,6 @@
       const n = Math.min(ruko ? 6 : LEMAH.on ? 6 : 12, Math.floor((F.l / 2 - pintu - .4) / .72)); if (n < 2) return; const sd = h0 * 7 % 1 < .5 ? -1 : 1; let m = 0, u0 = 0, u1 = 0; at(F.X, F.Z, ry, () => { for (let k = 0; k < n; k++) { const u = sd * (pintu + .5 + k * .72), v = 1.75, h = hash(u * 3.1 + F.X, F.Z); if (![-.7, .7].every(q => ok(u, v + q, .34))) { if (m) break; continue; } if (!m++) u0 = u; u1 = u; if (h < .14) continue; at(u, v, (h < .5 ? .12 : -.08) + (h > .3 ? PI : 0), () => motorR(KM[Math.floor(h * 97) % 9])); } if (m > 1) { box((u0 + u1) / 2, .02, 1.75, Math.abs(u1 - u0) + .9, .04, 2.2, '#aaa69c', 'tile'); solid((u0 + u1) / 2, 1.75, Math.abs(u1 - u0) + .5, 1.6, 1); } });
     });
   }
-  const r0 = relPetak; relPetak = function (c, det) { r0(c, det); if (det) parkirMuka(c); };
+  const r0 = relPetak; relPetak = sambungRel(r0, function (c, det) { if (det) parkirMuka(c); });
   TROTOAR.parkirMuka = parkirMuka; TROTOAR.mukaBebas = mukaBebas;
 }

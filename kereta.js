@@ -15,6 +15,8 @@ const potongG = (a, b, c, d) => { const x = b[0] - a[0], z = b[1] - a[1], X = d[
 for (const i of [25737, 1045]) { const e = EDGE[i]; if (!e || !e.up) continue; const m = Math.max(...e.p.map(p => p[2])); if (m > 8 && e.p[0][2] < 1 && e.p.at(-1)[2] < 1) for (const p of e.p) p[2] *= 5.7 / m; }
 function diRel(x, z, r = 2.4) { const l = RELC[ck(x, z)]; return !!l && l.some(([a, b, c]) => { if (c) return false; const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp0(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz), 0, 1); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) < r; }); }
 const betulkanPeron = o => { for (const [k, i] of REL.p) { const b = o[k]?.b?.[i]; if (b) { b[0] = 4; b[1] = Math.min(b[1], 74); b[2] = 0; } } };
+// relPetak tersusun dari banyak tambahan (trotoar, pagar, taman, …). Tiap tambahan dicatat sebagai bagian sendiri supaya petak kota dibangun dicicil, tidak menyendat satu gambar penuh
+const sambungRel = (lama, fn) => { const B = [...(lama.bagian || [lama]), fn], f = (c, det) => { for (const b of B) b(c, det); }; f.bagian = B; return f; };
 function relPetak(c, det) {
   for (const [a, b, cepat] of RELC[c.k] || []) {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L, mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, ry = Math.atan2(tx, tz), h = (a[2] + b[2]) / 2;
