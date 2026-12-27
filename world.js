@@ -146,7 +146,7 @@ function bench(x, z, ry) { at(x, z, ry, () => { box(0, .45, 0, 2, .1, .6, C.wood
 const rep = (t, n) => { const q = t.clone(); q.repeat.set(n, n); q.needsUpdate = true; return q; };
 const GROUND = { [C.road]: 'asphalt', [C.walk]: 'pave', '#8f5f4c': 'andesite', '#d8c3a2': 'tile' }, LAWN = ['#76a850', '#74b44d', '#7fbe57'];
 let groundM;
-function buildGround() { const g = groundM = new T.Mesh(new T.CircleGeometry(RB + 26, 64), new T.MeshStandardMaterial({ color: '#a8a49b', roughness: 1, envMapIntensity: .3, map: rep(MAT.wall.map, 300) })); g.rotation.x = -PI / 2; g.position.y = -.04; g.receiveShadow = true; g.renderOrder = -5; tanah(g.material); scene.add(g); MAT.bumi = g.material; }
+function buildGround() { const g = groundM = new T.Mesh(new T.CircleGeometry(RB + 26, 64), new T.MeshStandardMaterial({ color: '#a8a49b', roughness: 1, envMapIntensity: .3, map: rep(MAT.wall.map, 300) })); g.rotation.x = -PI / 2; g.position.y = -.04; g.receiveShadow = true; g.renderOrder = LEMAH.on ? 4 : -5; /* HP lemah: tanah digambar terakhir, jadi bagian yang tertutup jalan dan gedung tidak ikut dihitung */ tanah(g.material); scene.add(g); MAT.bumi = g.material; }
 
 // ---------- Landmark (depan bangunan = +z lokal) ----------
 const ARC = {};

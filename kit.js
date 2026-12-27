@@ -1,7 +1,7 @@
 // Kit bangunan: dipakai semua bangunan sekaligus. Jendela menjorok dengan ruangan dan gorden, kaca memantulkan langit, tembok bernoda hujan, dak dan genting kusam.
 // Bentuk jendela dihitung di shader dari ukuran bidangnya (meter), jadi tidak menambah segitiga.
 const KITV = s => { if (!s.vertexShader.includes('varying vec3 gW;')) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 gW;').replace('#include <project_vertex>', '#include <project_vertex>\ngW=(modelMatrix*vec4(transformed,1.)).xyz;'); };
-function kacaNyata(m, { D = .13, ruang = 1, sisi = 1, nyala = .6, bening = .12, pajang = 0 } = {}) { // D tebal kusen, ruang 1 = ruangan di balik kaca, pajang = kedalaman etalase
+function kacaNyata(m, { D = .13, ruang = 1, sisi = 1, nyala = .6, bening = .12, pajang = 0 } = {}) { if (LEMAH.irit) { ruang = 0; pajang = 0; } // D tebal kusen, ruang 1 = ruangan di balik kaca, pajang = kedalaman etalase
   const f = v => v.toFixed(3); m.roughness = .55; m.customProgramCacheKey = () => 'kaca' + [D, ruang, sisi, nyala, bening, pajang];
   m.onBeforeCompile = s => { KITV(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 gW;float gmK=0.,nyK=1.;vec3 emK=vec3(0.);
@@ -33,7 +33,7 @@ MAT.dpintu = atlas((g, e, i, w, h) => { g.fillStyle = '#d2ccc4'; g.fillRect(0, 0
 MAT.dpintu.roughness = .6; kacaNyata(MAT.dpintu, { D: .07, ruang: 0 });
 function pintuQ(mx, mz, tx, tz, nx, nz, o, y, w, h, col, v) { const x = mx + nx * o, z = mz + nz * o; wallQ('dpintu', x - tx * w / 2, z - tz * w / 2, x + tx * w / 2, z + tz * w / 2, y, y + h, nx, nz, col, (v + .99) / 4, 0, (v + .01) / 4, 1); }
 // permukaan bangunan: noda air hujan, kotor di kaki tembok, cat pudar; dak beton berlumut tipis; genting tak seragam
-function kusam(m, jenis) { const lama = m.onBeforeCompile, k0 = m.customProgramCacheKey; m.customProgramCacheKey = () => 'kusam' + jenis + (lama ? k0.call(m) : ''); m.onBeforeCompile = (s, r) => { if (lama) lama(s, r); KITV(s); s.uniforms.wnB = { value: RIAK }; if (!s.fragmentShader.includes('varying vec3 gW;')) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 gW;uniform sampler2D wnB;');
+function kusam(m, jenis) { if (LEMAH.irit) return; const lama = m.onBeforeCompile, k0 = m.customProgramCacheKey; m.customProgramCacheKey = () => 'kusam' + jenis + (lama ? k0.call(m) : ''); m.onBeforeCompile = (s, r) => { if (lama) lama(s, r); KITV(s); s.uniforms.wnB = { value: RIAK }; if (!s.fragmentShader.includes('varying vec3 gW;')) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 gW;uniform sampler2D wnB;');
     s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
 {float ku=texture2D(wnB,gW.xz*.0127+gW.y*.002).z;` + (jenis === 'tembok' ? `vec2 kv=vec2(dot(gW.xz,vec2(.83,.56)),gW.y);float s1=texture2D(wnB,vec2(kv.x*.31,kv.y*.021)).z,s2=texture2D(wnB,vec2(kv.x*.93+.4,kv.y*.05)).z,s3=texture2D(wnB,vec2(kv.x*.11,kv.y*.13)).z,tua=smoothstep(.36,.66,ku);
 float nd=smoothstep(.5,.78,s1*.6+s2*.4)*tua;diffuseColor.rgb*=mix(vec3(1.),vec3(.60,.60,.56),nd*.75);diffuseColor.rgb*=.93+.14*s3;float kk=smoothstep(1.15,.0,gW.y+(s2-.5)*1.5)*(.35+.65*tua);diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.54,.47),kk*.8);` :

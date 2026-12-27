@@ -1,5 +1,5 @@
 // Pengolah gambar: bayangan sudut (GTAO), pendar cahaya, tone mapping film, dan koreksi warna.
-const FX = { on: matchMedia('(pointer:coarse)').matches ? 1 : 2, w: 0 }; // 2 lengkap, 1 tanpa bayangan sudut, 0 langsung
+const FX = { on: SENTUH ? 1 : 2, w: 0 }; // 2 lengkap, 1 tanpa bayangan sudut, 0 langsung
 // Rumus warna AgX dengan sedikit tambahan kontras; dipakai pascaproses dan mode Ringan
 const AGX = `vec3 agx(vec3 c){c=mat3(.6274,.0691,.0164,.3293,.9195,.0880,.0433,.0113,.8956)*c;c=mat3(.856627153315983,.137318972929847,.11189821299995,.0951212405381588,.761241990602591,.0767994186031903,.0482516061458583,.101439036467562,.811302368396859)*c;
 c=clamp((log2(max(c,1e-10))+12.47393)/16.5,0.,1.);vec3 q=c*c,z=q*q;c=15.5*z*q-40.14*z*c+31.96*z-6.868*q*c+.4298*q+.1191*c-.00232;

@@ -1,12 +1,17 @@
 // Tekstur prosedural dan material. Semua tekstur dibuat di peramban, tidak ada berkas gambar.
-const LITE = matchMedia('(pointer:coarse)').matches ? .6 : 1; // kerapatan di ponsel
+// Layar sentuh: juga tablet yang dipasangi keyboard, touchpad, atau pena, dan tablet yang memakai "situs desktop" (di situ penunjuk utamanya bukan jari)
+const SENTUH = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 && (/android|harmony|huawei|iphone|ipad|mobile|tablet/i.test(navigator.userAgent) || /arm|aarch/i.test(navigator.platform)) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+const LITE = SENTUH ? .6 : 1; // kerapatan di ponsel
 const T = THREE, PI = Math.PI;
-// Mode HP lemah: dikenali dari chip grafis (Mali-G68 pada Samsung A35, Mali-G5x, Adreno 6 kecil, PowerVR) atau memori kecil; pilihan pemain di Setelan selalu menang
+// Mode HP lemah: dikenali dari chip grafis (Mali-G68 pada Samsung A35, Mali-G5x, Adreno 6 kecil, PowerVR, chip Huawei), tablet Huawei, atau memori kecil; pilihan pemain di Setelan selalu menang
 const LEMAH = (() => {
-  let p = null; try { p = localStorage.getItem('jalan-bandung-1-lemah'); } catch (e) { } const o = { on: p === '1' || p === 'a', oto: p === null || p === 'a', chip: '' }; if (p !== null || LITE === 1) return o;
+  let p = null; try { p = localStorage.getItem('jalan-bandung-1-lemah'); } catch (e) { } const o = { on: p === '1' || p === 'a', oto: p === null || p === 'a', chip: '', irit: false, pemula: false }; if (LITE === 1) return o;
   try { const g = document.createElement('canvas').getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'); o.chip = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); } catch (e) { }
-  o.on = /mali-(t|g[3-6]\d\b|g7[1-6]\b|g310|g510)|adreno.*\b([3-5]\d\d|6[01]\d|70\d|71\d)\b|powervr|xclipse 5\d\d/i.test(o.chip) || (navigator.deviceMemory || 8) <= 4; return o;
-})(), jmlHP = (biasa, hp, lemah) => LEMAH.on ? lemah : LITE < 1 ? hp : biasa;
+  o.on = /mali-(t|g[3-6]\d\b|g7[1-8]\b|g310|g510)|maleoon|adreno.*\b([3-5]\d\d|6[0-4]\d|70\d|71\d)\b|powervr|xclipse 5\d\d/i.test(o.chip) || /huawei|harmony|hmscore|arkweb/i.test(navigator.userAgent) || (navigator.deviceMemory || 8) <= 4;
+  // chip kelas pemula (Huawei MatePad SE dan MatePad T: Adreno 610 atau Mali-G51/G52; HP sejutaan): langsung memakai tingkat paling ringan
+  o.pemula = /mali-(t|g3\d\b|g5[127]\b|g310)|adreno.*\b([3-5]\d\d|61\d)\b|powervr/i.test(o.chip) || /\bAG[SR]\d?\d-|kirin ?710/i.test(navigator.userAgent) || (navigator.deviceMemory || 8) <= 3;
+  if (p !== null) o.on = p === '1' || p === 'a'; else if (o.pemula) o.on = true; try { o.irit = o.on && o.oto && (o.pemula || localStorage.getItem('jalan-bandung-1-irit') === '1'); } catch (e) { } return o;
+})(), jmlHP = (biasa, hp, lemah) => LEMAH.on ? LEMAH.irit ? Math.ceil(lemah * .78) : lemah : LITE < 1 ? hp : biasa;
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 const mod = (a, n) => ((a % n) + n) % n;
 function noise(x, y, p) { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (a, b) => hash(mod(a, p), mod(b, p) + p * 7); return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v; }
@@ -80,6 +85,6 @@ function leafTex(palm) {
 MAT.leaf = std({ map: leafTex(), alphaTest: .45, side: T.DoubleSide, envMapIntensity: .3 });
 MAT.solid = std({ roughness: .8 });
 MAT.dark = std({ roughness: .08, metalness: .25, envMapIntensity: 1.5, emissive: 0xffc56b, emissiveIntensity: 0 });
-MAT.paint = matchMedia('(pointer:coarse)').matches ? std({ roughness: .25, metalness: .2, envMapIntensity: 1.1 }) : new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .42, metalness: .35, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1 });
+MAT.paint = SENTUH ? std({ roughness: .25, metalness: .2, envMapIntensity: 1.1 }) : new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .42, metalness: .35, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1 });
 MAT.chrome = std({ roughness: .2, metalness: .9, envMapIntensity: 1.2 });
 MAT.glow = std({ emissive: 0xffe2a0, emissiveIntensity: 0, roughness: .3 });

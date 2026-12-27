@@ -29,6 +29,10 @@ float bayangLapis() {
 #endif`;
   // cahaya sekitar yang menyebar sama untuk semua bahan; envMapIntensity hanya mengatur pantulan
   ganti('envmap_physical_pars_fragment', 'return PI * envMapColor.rgb * envMapIntensity;', 'return PI * envMapColor.rgb * .9;');
+  // HP lemah: bahan kasar (tembok, aspal, daun) tidak menghitung pantulan langit, karena hampir tak terlihat; kaca dan cat mobil tetap memantul
+  if (LEMAH.on) ganti('envmap_physical_pars_fragment', 'vec3 reflectVec = reflect( - viewDir, normal );', 'if ( roughness > .55 ) return vec3( 0. ); vec3 reflectVec = reflect( - viewDir, normal );');
+  if (LEMAH.on) { ganti('lights_physical_pars_fragment', 'reflectedLight.directSpecular += irradiance * BRDF_GGX(', 'if ( material.roughness < .55 ) reflectedLight.directSpecular += irradiance * BRDF_GGX(');
+    ganti('lights_physical_pars_fragment', 'vec3 singleScattering = vec3( 0.0 );', 'if ( material.roughness > .55 ) { reflectedLight.indirectDiffuse += material.diffuseColor * .97 * irradiance * RECIPROCAL_PI; return; }\n\tvec3 singleScattering = vec3( 0.0 );'); }
   // mode Ringan (tanpa pascaproses) memakai rumus warna yang sama
   ganti('tonemapping_pars_fragment', 'vec3 CustomToneMapping( vec3 color ) { return color; }', AGX + 'vec3 CustomToneMapping( vec3 color ) { return agx( color * toneMappingExposure ); }');
   // kabut tipis: lebih pekat dekat tanah, hangat ke arah matahari
@@ -85,7 +89,7 @@ const RENTANG = 620;
 function lampuMatahari() {
   const kecil = touch || LITE < 1; for (let i = 0; i < 3; i++) { const l = new T.DirectionalLight('#fff', i ? 0 : 3); l.castShadow = true; l.shadow.mapSize.setScalar(kecil ? 1024 : 2048); l.shadow.autoUpdate = false; l.shadow.needsUpdate = true; const c = l.shadow.camera; c.near = 1; c.far = RENTANG * 2; scene.add(l, l.target); LGT.lampu.push(l); } return LGT.lampu[0];
 }
-function kualitasBayang() { const v = FX.on; for (let i = 0; i < 3; i++) LGT.lampu[i].shadow.radius = 0; if (v > 1) LGT.lampu[0].shadow.radius = 1; LGT.px.fill(1e9); }
+function kualitasBayang() { const v = FX.on, by = LGT.lampu[0].castShadow; LGT.lampu[1].visible = LGT.lampu[2].visible = by; /* lampu kedua dan ketiga hanya untuk lapis bayangan; tanpa bayangan keduanya dimatikan supaya cahaya tidak dihitung tiga kali */ for (let i = 0; i < 3; i++) LGT.lampu[i].shadow.radius = 0; if (v > 1) LGT.lampu[0].shadow.radius = 1; LGT.px.fill(1e9); }
 const _lx = new T.Vector3(), _ly = new T.Vector3(), _lf = new T.Vector3(), _lp = new T.Vector3();
 function bayangan(dt) {
   const D = LGT.arah, tinggi = Math.max(0, cam.position.y - 12); _lx.set(0, 1, 0).cross(D).normalize(); _ly.copy(D).cross(_lx); cam.getWorldDirection(_lf); const turun = Math.max(0, -_lf.y), fl = Math.hypot(_lf.x, _lf.z) || 1; LGT.n++;

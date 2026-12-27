@@ -45,7 +45,7 @@ function rumahJauh(i, j) {
   m.computeBoundingSphere(); return m;
 }
 function jauh(dt) {
-  JAUH.p.value.set(P.x, P.z, RB); if (!JAUH.siap) return; JAUH.luar.position.x = P.x; JAUH.luar.position.z = P.z; if ((JAUH.t -= dt) > 0) return; JAUH.t = .25; const lihat = FX.on > 1 ? 5200 : FX.on ? 3800 : 2600, dk = FX.on > 1 ? 1500 : FX.on ? 1000 : 0, U = JAUH.U;
+  JAUH.p.value.set(P.x, P.z, RB); if (!JAUH.siap) return; JAUH.luar.position.x = P.x; JAUH.luar.position.z = P.z; if ((JAUH.t -= dt) > 0) return; JAUH.t = .25; const lihat = LEMAH.irit ? 1500 : FX.on > 1 ? 5200 : FX.on ? 3800 : 2600, dk = FX.on > 1 ? 1500 : FX.on ? 1000 : 0, U = JAUH.U;
   for (const [x, z, m] of JAUH.besar) m.visible = Math.hypot(x - P.x, z - P.z) < lihat; for (const [k, q] of JAUH.kecil) if (Math.hypot(q.x - P.x, q.z - P.z) > dk + U * 1.2) { JAUH.g.remove(q.m); q.m.dispose(); JAUH.kecil.delete(k); }
   if (!dk) return; const i0 = Math.floor(P.x / U), j0 = Math.floor(P.z / U), n = Math.ceil(dk / U); let c = null; for (let i = i0 - n; i <= i0 + n; i++) for (let j = j0 - n; j <= j0 + n; j++) { const k = i + ',' + j, x = (i + .5) * U, z = (j + .5) * U, D = Math.hypot(x - P.x, z - P.z); if (D < dk + U * .5 && !JAUH.kecil.has(k) && (!c || D < c[0])) c = [D, k, i, j, x, z]; } if (c) { const m = rumahJauh(c[2], c[3]); JAUH.g.add(m); JAUH.kecil.set(c[1], { m, x: c[4], z: c[5] }); }
 }
