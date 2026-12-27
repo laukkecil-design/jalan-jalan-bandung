@@ -37,3 +37,8 @@ function aturKeypad() { // dipanggil tiap pembaruan HUD
   const on = touch && mode === 'play' && !P.riding && !P.ob?.tanpaGerak && $('hp').hidden, naik_ = on && !!P.ride && P.ride.k !== 'heli', kaki = on && ap && !P.ride && !P.ob && !P.dalam; if (kaki && !ATUR.tahuS && !LB.on && $('ajar').hidden && !aturKeypad.a) { aturKeypad.a = 1; $('ajar').hidden = false; setTimeout(tahuSentuh, 9000); } else if (!on) $('ajar').hidden = true;
   const k = [on, naik_, ap].join(); if (k === padK) return; padK = k; lepasPad(); $('pad').hidden = !on || ap; $('pad').classList.toggle('setir', naik_); $('pedal').hidden = !naik_; B.toggle('keypad', on); B.toggle('berkendara', naik_);
 }
+// Ukuran halaman dikunci: cubitan hanya untuk kamera dan peta, tidak boleh membesarkan seluruh halaman (tombol dan tulisan jadi terpotong). Bila terlanjur membesar, dikembalikan.
+{
+  const batal = e => { if (e.cancelable && (e.touches?.length > 1 || e.type[0] === 'g')) e.preventDefault(); }, o = { passive: false, capture: true }; for (const n of ['touchstart', 'touchmove', 'gesturestart', 'gesturechange']) document.addEventListener(n, batal, o); document.addEventListener('dblclick', e => e.preventDefault());
+  const vv = window.visualViewport, m = document.querySelector('meta[name=viewport]'), isi = m?.content; let t = 0; const pulih = () => { if (!m || !(vv.scale > 1.01)) return; clearTimeout(t); t = setTimeout(() => { m.content = 'width=device-width,initial-scale=1.001,minimum-scale=1,maximum-scale=1.001'; setTimeout(() => { m.content = isi; scrollTo(0, 0); }, 80); }, 250); }; if (vv) { vv.addEventListener('resize', pulih); vv.addEventListener('scroll', pulih); }
+}

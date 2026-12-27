@@ -62,7 +62,7 @@ function gabungBagian(g) {
 }
 function girl() {
   const bj = setelan(), kaus = bj.id === 'kaus', t = AVT || (AVT = { m0: rupaTex(1), m1: rupaTex(2), kaus: kausTex(), hair: rambutTex(), g: {} }), G_ = (k, f) => t.g[k] || (t.g[k] = f()), root = new T.Group(), rig = new T.Group(), badan = new T.Group(); root.add(rig); rig.add(badan);
-  const skin = { color: '#f5c6a8', roughness: .55, envMapIntensity: .45 }, rb = { map: t.hair, roughness: .42, envMapIntensity: .7, side: T.DoubleSide }, kain = kaus ? t.kaus : t[bj.id] || (t[bj.id] = (q => { q.wrapS = T.RepeatWrapping; q.offset.x = .25; return q; })(kainTex(bj.id))), Yy = y => (TNH - y) * PX;
+  const skin = { color: '#f5c6a8', roughness: .55, envMapIntensity: .45 }, rb = { map: t.hair, emissive: '#ffffff', emissiveMap: t.hair, emissiveIntensity: .09, roughness: .42, envMapIntensity: .7, side: T.DoubleSide }, kain = kaus ? t.kaus : t[bj.id] || (t[bj.id] = (q => { q.wrapS = T.RepeatWrapping; q.offset.x = .25; return q; })(kainTex(bj.id))), Yy = y => (TNH - y) * PX;
   // ---- kepala
   const lher = 250, head = new T.Group(), hs = PX / KQ; head.position.y = Yy(KP); head.scale.setScalar(hs); badan.add(head); const A = (g, m, x = 0, y = KP, z = 0) => { const q = M1(g, m, x * KQ, (KP - y) * KQ, z * KQ); head.add(q); return q; };
   const face = A(G_('muka', kepalaGeo), { map: t.m0, roughness: .55 }); for (const s of [-1, 1]) { const e = A(new T.SphereGeometry(1, 20, 16), skin, s * 59, 200, -8); e.scale.set(7.5 * KQ, 18 * KQ, 12.5 * KQ); e.rotation.set(-.12, s * .35, s * .1); const i = A(new T.SphereGeometry(1, 16, 12), { color: '#e58d72', roughness: .7 }, s * 63.5, 200, -5); i.scale.set(3 * KQ, 11.5 * KQ, 7 * KQ); i.rotation.copy(e.rotation); }

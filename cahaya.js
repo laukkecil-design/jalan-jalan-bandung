@@ -32,7 +32,7 @@ float bayangLapis() {
   // HP lemah: bahan kasar (tembok, aspal, daun) tidak menghitung pantulan langit, karena hampir tak terlihat; kaca dan cat mobil tetap memantul
   if (LEMAH.on) ganti('envmap_physical_pars_fragment', 'vec3 reflectVec = reflect( - viewDir, normal );', 'if ( roughness > .55 ) return vec3( 0. ); vec3 reflectVec = reflect( - viewDir, normal );');
   if (LEMAH.on) { ganti('lights_physical_pars_fragment', 'reflectedLight.directSpecular += irradiance * BRDF_GGX(', 'if ( material.roughness < .55 ) reflectedLight.directSpecular += irradiance * BRDF_GGX(');
-    ganti('lights_physical_pars_fragment', 'vec3 singleScattering = vec3( 0.0 );', 'if ( material.roughness > .55 ) { reflectedLight.indirectDiffuse += material.diffuseColor * .97 * irradiance * RECIPROCAL_PI; return; }\n\tvec3 singleScattering = vec3( 0.0 );'); }
+    ganti('lights_physical_pars_fragment', 'vec3 singleScattering = vec3( 0.0 );', 'if ( material.roughness > .55 ) { reflectedLight.indirectDiffuse += ( material.diffuseColor * .97 + .034 ) * irradiance * RECIPROCAL_PI; return; }\n\tvec3 singleScattering = vec3( 0.0 );'); }
   // mode Ringan (tanpa pascaproses) memakai rumus warna yang sama
   ganti('tonemapping_pars_fragment', 'vec3 CustomToneMapping( vec3 color ) { return color; }', AGX + 'vec3 CustomToneMapping( vec3 color ) { return agx( color * toneMappingExposure ); }');
   // kabut tipis: lebih pekat dekat tanah, hangat ke arah matahari
