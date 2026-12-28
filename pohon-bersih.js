@@ -3,6 +3,7 @@
 const MEDIANPOHON = /Pasteur|Djunjunan|Surapati|Mustof|Nasution|Amir Machmud|Wastukancana|Sutami|Rajawali/i;
 function diBidangAspal(x, z) { const i = Math.floor(x / CS), j = Math.floor(z / CS); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const q = CELLS[(i + a) + ',' + (j + b)]; if (!q || !q.a) continue; const X = (x - (i + a) * CS) * 10, Z = (z - (j + b) * CS) * 10; for (const r of q.a) { let on = false; for (const h of r) if (inRing(h, X, Z)) on = !on; if (on) return true; } } return false; }
 function pohonTengah(x, z) {
+  { const d = deckAt(x, z, 0, 2.6); if (d && d.h > .8 && d.h < 16) return true; } // pucuknya akan menembus lantai jalan layang
   if (diBadan(x, z, .12) || diPemisah(x, z, .1) || GANG.di(x, z, 0) || LORONG.di(x, z, 0)) return true; if (diBidangAspal(x, z)) return true; if (!diBadan(x, z, 6)) return false;
   let g = 99; for (let k = 0; k < 4; k++) { const c = Math.cos(k * PI / 4), s = Math.sin(k * PI / 4); let A = 0, B = 0; for (let r = .5; r < 6 && !(A && B); r += .5) { if (!A && diBadan(x + c * r, z + s * r, 0)) A = r; if (!B && diBadan(x - c * r, z - s * r, 0)) B = r; } if (A && B) g = Math.min(g, A + B); } if (g > 98) return false;
   const e = nearEdge(x, z); return !(e && e.e.c <= 1 && e.e.ow && g >= 3.5 && MEDIANPOHON.test(e.e.n || ''));

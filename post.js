@@ -56,8 +56,9 @@ function sisihkanOrang() {
   return l;
 }
 const _vB = new THREE.Vector3();
-function draw() { aturDekat(); const k = angkat(), m = sisihkanOrang(); { const on = uLensa.value === 1 && mode === 'play' && me?.visible; if (on) { cam.updateMatrixWorld(); const v = _vB.set(me.position.x, me.position.y + 1, me.position.z).applyMatrix4(cam.matrixWorldInverse); uBadan.value.set(v.x, v.y, v.z, 1); } else uBadan.value.w = 0; } lukis(); if (m) for (const o of m) o.visible = true; if (k) turunkan(); }
+function draw() { aturDekat(); const k = angkat(), m = sisihkanOrang(); { const on = uLensa.value === 1 && mode === 'play' && me?.visible; if (on) { cam.updateMatrixWorld(); const v = _vB.set(me.position.x, me.position.y + 1, me.position.z).applyMatrix4(cam.matrixWorldInverse); uBadan.value.set(v.x, v.y, v.z, 1); } else uBadan.value.w = 0; } lukis(); if (DASAR.on) DASAR.u.z = 0; /* peta cahaya dan layar lain digambar tanpa geseran */ if (m) for (const o of m) o.visible = true; if (k) turunkan(); }
 function lukis() {
+  dasarLukis();
   uTandaR.value = FX.on ? .5 : 1; /* tanpa pengolah akhir, tanda ini akan membuat rumput tembus ke latar halaman (hijau pucat) */
   if (!FX.on) { R.setRenderTarget(null); R.render(scene, cam); return; } fxSize(); const pass = (m, t) => { FX.quad.material = m; R.setRenderTarget(t); R.render(FX.sc, FX.cam); }, au = R.shadowMap.autoUpdate, u = FX.ao.uniforms, bl = (x, y, w, h) => { FX.blur.uniforms.a.value = x.texture; FX.blur.uniforms.px.value.set(w, h); pass(FX.blur, y); };
   R.setRenderTarget(FX.rt); R.render(scene, cam); R.shadowMap.autoUpdate = false;

@@ -70,3 +70,7 @@ Rumus warna AgX mengikuti versi three.js (dari Filament, Apache 2.0, dan Benjami
 
 - Jalan layang Laswi, Bandung Creative Hub, Taman Pramuka, Hotel Horison, ISBI, Bank Muamalat, PT Len, Lapangan Bali (`flyover-laswi.js`, `tempat-des28.js`, `lapbali.js`): bentuk dibuat sendiri. Foto berita dan cuplikan video hanya dilihat, tidak disalin. Muka Bank Muamalat dan PT Len: perkiraan.
 - Nama toko tambahan (`nama-nyata.js`): Overture Maps Places (CDLA Permissive 2.0).
+
+- Larangan belok, lebar, dan bentuk simpang (`belok-data.js`, `pulau-simpang.js`, `map.js`): OpenStreetMap lewat Overture Maps (ODbL). Hiasan simpang, SPBU, dan toko Riung (`simpang-hias.js`): dibuat sendiri dengan acuan foto KartaView (kontributor KartaView, CC BY-SA 4.0), tidak ada foto yang disertakan.
+- Trayek angkot, Trans Metro Bandung, Metro Jabar Trans, dan rencana BRT (`trayek.js`, `rute.js`): disusun sendiri menurut daftar jalan di infobdg.com, Wikipedia bahasa Indonesia, IDN Times, Moovit, dan detikJabar.
+- Letak dan ukuran papan reklame besar (`reklame-nyata.js`): dicatat dari pengamatan foto jalanan KartaView (kontributor KartaView, CC BY-SA 4.0). Fotonya tidak dimasukkan; gambar iklan, bando, dan mural Antapani dibuat sendiri. Nama usaha di papan kecil: Overture Maps.

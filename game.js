@@ -115,7 +115,7 @@ function photoOn() { if (P.riding || P.ob || mode !== 'play') return; if (P.ride
 function photoOff() { fotoAtur(false); mode = 'play'; $('photo').hidden = true; $('hud').hidden = false; }
 function framing() {
   let best = null; for (const p of FOTO) {
-    const v = new T.Vector3(...[p.look[0], p.look[1], p.look[2]]), d = v.distanceTo(cam.position), L = p.jl || (p.jl = Math.max(50, dist(p.x, p.z, p.look[0], p.look[2]) * 1.1)); if (d > L + 40) continue; const q = v.clone().project(cam); if (q.z > 1 || Math.abs(q.x) > .75 || Math.abs(q.y) > .8) continue;
+    const v = new T.Vector3(...[p.look[0], p.look[1], p.look[2]]), d = v.distanceTo(cam.position), L = p.jl || (p.jl = Math.max(50, dist(p.x, p.z, p.look[0], p.look[2]) * 1.1)); if (d > L + 40) continue; const q = v.clone(); q.y += selisihDasar(v.x, v.z); q.project(cam); if (q.z > 1 || Math.abs(q.x) > .75 || Math.abs(q.y) > .8) continue;
     const near = d < 9 ? .75 : d > L ? Math.max(.35, 1 - (d - L) / 60) : 1, s = Math.round(100 * near * (1 - .55 * Math.min(1, Math.hypot(q.x, q.y * .7)))); if (!best || s > best.s) best = { p, s };
   } return best;
 }
@@ -144,14 +144,6 @@ function bookOn() {
 }
 function bookOff() { $('book').hidden = true; mode = 'play'; }
 let headL, way = null, rtT = 0;
-function drawMap(goal) {
-  const g = $('map').getContext('2d'), s = P.ride || P.riding ? clamp(1.25 - Math.abs(P.v) * .025, .7, 1.25) : 1.5, r = 175 / s, a = P.riding ? KN().yaw : V.yaw; g.save(); g.fillStyle = '#e9e6dd'; g.fillRect(0, 0, 240, 240); g.translate(120, 140); g.rotate(a - PI); g.scale(s, s); g.translate(-P.x, -P.z); for (let i = Math.floor((P.x - r) / CS); i * CS < P.x + r; i++) for (let j = Math.floor((P.z - r) / CS); j * CS < P.z + r; j++) g.drawImage(mini(cell(i + ',' + j)), i * CS, j * CS, CS + .5, CS + .5);
-  g.strokeStyle = '#f0c46a'; around(DK, P.x, P.z, d => { g.lineWidth = d.w; g.beginPath(); g.moveTo(d.a[0], d.a[1]); g.lineTo(d.b[0], d.b[1]); g.stroke(); }); g.lineJoin = g.lineCap = 'round'; if (way) for (const [w, c] of [[9, '#0d4fa8'], [6, '#3b93ff']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); way.pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }
-  panahMini(g, s);
-  const dot = (x, z, r, c) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(x, z, (r + 2) / s, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(x, z, r / s, 0, 7); g.fill(); }; for (const f of FOODS) dot(f.x, f.z, 4, CAT.Kuliner); for (const f of KUL) dot(f.x, f.z, 4, CAT.Kuliner); for (const f of WIS) dot(f.x, f.z, 5, CAT.Wisata); for (const q of STOPS) dot(q[1], q[2], 4, q[4] === 'T' ? CAT.TMB : q[4] ? CAT.BRT : CAT.Halte); for (const p of PLACES) dot(p.x, p.z, 6, CAT.Wisata); for (const p of POS) if (!S.cap.includes(p.n)) dot(p.x, p.z, 6, CAT.Misi); if (!ORD.cur) for (const o of ORD.list) dot(o.a.x, o.a.z, 5, CAT.Order); if (S.vx !== null && !P.ride) dot(S.vx, S.vz, 4, '#1b2023');
-  if (goal.x !== null) { const b = Math.atan2(goal.x - P.x, goal.z - P.z), d = Math.min(98 / s, dist(goal.x, goal.z, P.x, P.z)); dot(P.x + Math.sin(b) * d, P.z + Math.cos(b) * d, 7, '#1766d6'); } radar(g, s, a);
-  g.restore(); g.save(); g.translate(120, 140); g.rotate(a - P.yaw); g.fillStyle = '#1766d6'; g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -14); g.lineTo(10, 11); g.lineTo(0, 5); g.lineTo(-10, 11); g.closePath(); g.stroke(); g.fill(); g.restore();
-}
 function buildPeople() {
   for (const f of FOLK) { const o = person(f.k); o.position.set(f.x, .17, f.z); o.rotation.y = f.ry; scene.add(o); f.o = o; spots.push({ x: f.x, z: f.z, r: 3, t: 'Ngobrol dengan ' + f.n, f: () => { o.rotation.y = Math.atan2(P.x - f.x, P.z - f.z); talk(f); } }); }
   for (let i = 0; i < jmlHP(32, 16, 9); i++) { const lk = randomLook(), o = person(lk); scene.add(o); const u = umbrella(pick(['#2f3a44', '#3f6fae', '#c0392f', '#3f8f6a', '#e0a83a', '#7a4f9a'])); u.position.set(.25, 1.15, .1); o.add(u); walkers.push({ o, s: 0, v: rnd(1, 1.7), ph: rnd(6), u, off: true, i, anak: lk.s < 1 }); }

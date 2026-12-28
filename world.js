@@ -48,7 +48,7 @@ function batasBola(g) { const a = g.attributes.position.array, n = a.length; let
 const datar3 = a => { if (!a.isInterleavedBufferAttribute && !a.normalized) return a.array; const q = a.itemSize, r = new Float32Array(a.count * q); for (let i = 0; i < a.count; i++) for (let k = 0; k < q; k++) r[i * q + k] = a.getComponent ? a.getComponent(i, k) : [a.getX(i), a.getY(i), q > 2 ? a.getZ(i) : 0][k]; return r; };
 // satu lapisan petak kota menjadi mesh; lapisan besar dipecah. Pada HP lemah data dipadatkan (arah 4 bita, warna 4 bita) dan salinannya di memori dibuang setelah terkirim
 function flushLapis(group, k, tunda) {
-  const o = out[k], N = o.p.length / 3, X = LEMAH.on ? 24000 : 60000, B = N > X * 1.5 ? Math.ceil(N / Math.ceil(N / X) / 3) * 3 : N; if (!N) { delete out[k]; return true; }
+  if (!out[k].a && FLAT.has(k)) belahDasar(out[k]); const o = out[k], N = o.p.length / 3, X = LEMAH.on ? 24000 : 60000, B = N > X * 1.5 ? Math.ceil(N / Math.ceil(N / X) / 3) * 3 : N; if (!N) { delete out[k]; return true; }
   for (let a = o.a || 0; a < N; a += B) {
     const g = new T.BufferGeometry(), b = Math.min(N, a + B), s = (l, q) => B === N ? l : l.slice(a * q, b * q); g.setAttribute('position', new T.Float32BufferAttribute(s(o.p, 3), 3)); g.setAttribute('uv', new T.Float32BufferAttribute(s(o.t, 2), 2));
     if (LEMAH.on) for (const [n, l, A, m] of [['normal', o.n, Int8Array, 127], ['color', o.c, Uint8Array, 255]]) { const d = new A((b - a) * 4); for (let i = a, j = 0; i < b; i++, j += 4) { d[j] = l[i * 3] * m; d[j + 1] = l[i * 3 + 1] * m; d[j + 2] = l[i * 3 + 2] * m; } g.setAttribute(n, new T.InterleavedBufferAttribute(new T.InterleavedBuffer(d, 4), 3, 0, true)); }
