@@ -2,6 +2,8 @@
 const CELLS = {}, PAKS = {}, PAKN = 10;
 const pakOf = k => { const [i, j] = k.split(','); return Math.floor(i / PAKN) + '_' + Math.floor(j / PAKN); };
 const siap = k => { const p = pakOf(k); return !MAP.pak.has(p) || PAKS[p]?.ok; };
+// petak di tepi paket baru dibangun setelah data tetangganya ada: aspal di sebelah menentukan pohon mana yang tidak boleh ditanam
+const siapT = (i, j) => { const u = (i % PAKN + PAKN) % PAKN, v = (j % PAKN + PAKN) % PAKN; if (u && v && u < PAKN - 1 && v < PAKN - 1) return true; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (!siap((i + a) + ',' + (j + b))) return false; return true; };
 // pembuka deflate cadangan untuk peramban tanpa DecompressionStream
 function buka(s) {
   let o = new Uint8Array(s.length * 6), n = 0, p = 0, bb = 0, bc = 0; const room = k => { if (n + k > o.length) { const q = new Uint8Array(o.length * 2 + k); q.set(o); o = q; } };

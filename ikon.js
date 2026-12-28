@@ -52,6 +52,10 @@ bangunkan('74,37:0', { ganti: 1, fn: () => {
     T3('solid', [X0, .1, Z0], E_(t, .54, .1), E_(u, .54, .1), '#b5483a'); T3('solid', [X0, .14, Z0], E_(t, .455, .14), E_(u, .455, .14), '#4f8f3f');
   }
   for (let j = 0; j < 7; j++) box(X0, .15, Z0 - 45 + j * 15, 66, .03, 7.5, '#5a9e47', 'solid'); for (const z of [-52, 0, 52]) box(X0, .19, Z0 + z, 66, .02, .4, '#f4f6f4', 'solid'); for (const x of [-33, 33]) box(X0 + x, .19, Z0, .4, .02, 104, '#f4f6f4', 'solid');
+  // delapan lintasan lari, gawang, dan papan skor putih berkaki dua di ujung utara
+  for (let r = 1; r < 8; r++) for (let i = 0; i < N; i++) { const f = .455 + r * .0106, t = i / N * 2 * PI, u = (i + 1) / N * 2 * PI, p = E_(t, f, .17), q = E_(u, f, .17), l = Math.hypot(q[0] - p[0], q[2] - p[2]); at((p[0] + q[0]) / 2, (p[2] + q[2]) / 2, Math.atan2(q[0] - p[0], q[2] - p[2]), () => box(0, .16, 0, .1, .015, l, '#f1ece2', 'solid')); }
+  for (const s of [-1, 1]) at(X0, Z0 + s * 52, s > 0 ? 0 : PI, () => { for (const x of [-3.66, 3.66]) cyl(x, .15, 0, .06, .06, 2.44, '#fff', 8); bar([-3.66, 2.55, 0], [3.66, 2.55, 0], .06, '#fff'); box(0, .2, 1.9, 7.3, 2, .04, '#dfe5e6', 'jeruji'); });
+  at(X0, Z0 - RZ * .8, 0, () => { for (const x of [-6, 6]) box(x, 14, 0, .9, 13, .9, '#eef1f1', 'solid'); box(0, 19, .3, 19, 8.6, 1, '#f1f4f4', 'solid'); box(0, 19.8, .85, 17, 6.8, .1, '#1c2428', 'dark'); });
   const A = 'GELORA BANDUNG LAUTAN API'; [...A].forEach((h, j) => { if (h === ' ') return; const t = -PI / 2 + (j - (A.length - 1) / 2) * .047, q = E_(t, 1.05, 0); at(q[0], q[2], Math.atan2(Math.sin(t) / RX, Math.cos(t) / RZ), () => nama(h, 0, 21.6, .3, 6, 6.4, '#f5d21a')); });
 } });
 // Andir: Pasar Andir, dinding bata berbingkai kuning dan kolom biru, menara tangga kuning merah beratap hijau, papan selamat datang

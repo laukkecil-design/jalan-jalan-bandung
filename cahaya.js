@@ -91,7 +91,7 @@ function lampuMatahari() {
 }
 // Satu titik bayangan selebar 6 cm, 20 cm, dan 80 cm pada lapis dekat, tengah, dan jauh. Benda yang lebih kecil dari itu, atau yang menempel di tembok, tidak digambar ke lapis tersebut.
 // Angka: 1 dekat + 2 tengah + 4 jauh
-const LAPISB = { tirai: 0, glow: 0, tail: 0, neon: 0, iklan: 0, papan: 0, cat: 0, dpintu: 1, pintu: 1, jeruji: 1, dark: 1, chrome: 1, warga: 1, stone: 3, paint: 3, kulit: 3, seng: 3 }, NAMAB = new Map();
+const LAPISB = { tirai: 0, glow: 0, tail: 0, neon: 0, iklan: 0, papan: 0, muralB: 3, cat: 0, dpintu: 1, pintu: 1, jeruji: 1, dark: 1, chrome: 1, warga: 1, stone: 3, paint: 3, kulit: 3, seng: 3 }, NAMAB = new Map();
 function saringBayang(i) {
   const bit = 1 << i, L = saringBayang.l; for (const k in cells) { const c = cells[k]; for (const j of ['base', 'far', 'det']) { const g = c[j]; if (!g || !g.visible || !g.children) continue; for (const m of g.children) { if (!m.isMesh) continue; let b = m.userData.lb; if (b === undefined) { if (NAMAB.get(m.material) === undefined) { NAMAB.clear(); for (const n in MAT) NAMAB.set(MAT[n], n); if (!NAMAB.has(m.material)) NAMAB.set(m.material, ''); } b = m.castShadow ? LAPISB[NAMAB.get(m.material)] ?? 7 : 0; if (j === 'det') b &= 3; m.userData.lb = b; } m.castShadow = (b & bit) > 0; } } }
   if (!i) return; const tutup = o => { if (o && o.visible) { o.visible = false; L.push(o); } }; tutup(me); for (const w of walkers) tutup(w.o); for (const f of FOLK) tutup(f.o); for (const s of still) tutup(s); if (i > 1) for (const c of cars) tutup(c.o);

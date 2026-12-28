@@ -1,0 +1,16 @@
+// Badan Jalan Layang Laswi menurut foto (detik, 14 Okt 2020; video jalan 2021-2022): dinding penahan beton berpetak, kepala jembatan masif, gelagar kotak abu-abu, tembok pembatas, dan lampu dua lengan.
+{ const d0 = deck; deck = function (s) {
+  d0(s); const { a, b, w, e, k } = s; if (e.i !== LASWI.i) return;
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L, nx = tz, nz = -tx, m = w / 2 + .27, s0 = e.len[k - 1], s1 = e.len[k], ry = Math.atan2(tx, tz), A = LASWI.s - LASWI.b, B = LASWI.s + LASWI.b, V = (t, o, y) => { const h = a[2] + (b[2] - a[2]) * t; return [a[0] + (b[0] - a[0]) * t + nx * o, y === undefined ? h : y, a[1] + (b[1] - a[1]) * t + nz * o]; };
+  const potong = (u, v) => { const t0 = (u - s0) / (s1 - s0), t1 = (v - s0) / (s1 - s0); if (Math.max(a[2] + (b[2] - a[2]) * t0, a[2] + (b[2] - a[2]) * t1) < .9) return;
+    for (const g of [m, -m]) { const q = [V(t1, g, -.2), V(t1, g), V(t0, g), V(t0, g, -.2)]; Q4('wall', ...(g > 0 ? q.reverse() : q), '#b7b3a8'); const G_ = g + Math.sign(g) * .03; // sambungan panel beton
+      for (let r = 1.2; r < 7; r += 1.2) { const y = r, h0 = V(t0, 0)[1], h1 = V(t1, 0)[1]; if (Math.min(h0, h1) < y + .15) continue; const q2 = [V(t1, G_, y - .035), V(t1, G_, y + .035), V(t0, G_, y + .035), V(t0, G_, y - .035)]; Q4('solid', ...(g > 0 ? q2.reverse() : q2), '#8f8b81'); }
+      for (let r = Math.ceil(u / 2.4) * 2.4; r < v; r += 2.4) { const t = (r - s0) / (s1 - s0), h = V(t, 0)[1]; if (h > .9) { const c = V(t, G_, 0); box(c[0], 0, c[2], .06, h, .07, '#8f8b81', 'solid', ry); } } }
+    const n = Math.max(1, Math.round((v - u) / 4)); for (let i = 0; i < n; i++) { const t = t0 + (t1 - t0) * (i + .5) / n, c = V(t, 0); if (c[1] > 2.2) at(c[0], c[2], ry, () => solid(0, 0, w + .5, (v - u) / n + .1, 0)); } };
+  if (s1 <= A + .01 || s0 >= B - .01) potong(s0, s1); else { if (s0 < A) potong(s0, A); if (s1 > B) potong(B, s1); }
+  // kepala jembatan: balok masif selebar dek di kedua ujung bentang
+  for (const [g, d] of [[A, 1], [B, -1]]) if (g >= s0 && g < s1) { const c = V((g - s0) / (s1 - s0), 0); at(c[0], c[2], ry, () => { box(0, 0, -d * .7, w + 1.3, c[1] - 1.45, 1.5, '#a9a59a', 'wall'); box(0, c[1] - 1.95, -d * .2, w + 1.9, .55, 2.2, '#9d998e', 'solid'); solid(0, -d * .7, w + 1.3, 1.5, 0); }); }
+  // gelagar kotak di bentang utama: sisi lebih tinggi dan pinggir dek menonjol
+  if (s1 > A && s0 < B) { const t0 = Math.max(0, (A - s0) / (s1 - s0)), t1 = Math.min(1, (B - s0) / (s1 - s0)), c0 = V(t0, 0)[1], c1 = V(t1, 0)[1]; for (const g of [3.3, -3.3]) { const q = [V(t1, g, c1 - 1.9), V(t1, g * 1.12, c1 - .3), V(t0, g * 1.12, c0 - .3), V(t0, g, c0 - 1.9)]; Q4('solid', ...(g > 0 ? q.reverse() : q), '#a39f95'); } Q4('solid', V(t0, -3.3, c0 - 1.9), V(t0, 3.3, c0 - 1.9), V(t1, 3.3, c1 - 1.9), V(t1, -3.3, c1 - 1.9), '#8e8a80'); }
+  if (k % 4 === 1 && a[2] > .8) { const g = (k % 8 === 1 ? 1 : -1), x = a[0] + nx * g * (w / 2 + .13), z = a[1] + nz * g * (w / 2 + .13); at(x, z, Math.atan2(-nx * g, -nz * g), () => { cyl(0, .9, 0, .06, .1, 7.2, '#e4e6e6', 8); for (const u of [1, -1]) { put(G.box, '#e4e6e6', 0, 8.35, u * .7, .07, .07, 1.5, 'solid', 0, -u * .32); box(0, 8.55, u * 1.55, .22, .1, .75, '#fff6d8', 'glow'); } }, a[2]); }
+}; }
