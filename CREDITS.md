@@ -75,3 +75,4 @@ Rumus warna AgX mengikuti versi three.js (dari Filament, Apache 2.0, dan Benjami
 - Trayek angkot, Trans Metro Bandung, Metro Jabar Trans, dan rencana BRT (`trayek.js`, `rute.js`): disusun sendiri menurut daftar jalan di infobdg.com, Wikipedia bahasa Indonesia, IDN Times, Moovit, dan detikJabar.
 - Letak dan ukuran papan reklame besar (`reklame-nyata.js`): dicatat dari pengamatan foto jalanan KartaView (kontributor KartaView, CC BY-SA 4.0). Fotonya tidak dimasukkan; gambar iklan, bando, dan mural Antapani dibuat sendiri. Nama usaha di papan kecil: Overture Maps.
 - Avatar pemain (`avatar-glb.js`): model 3D dan teksturnya diberikan oleh pemilik game.
+- Huruf aksara Sunda: Noto Sans Sundanese, SIL Open Font License 1.1

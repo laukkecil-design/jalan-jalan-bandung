@@ -13,7 +13,10 @@ ${o.pecah?"{vec2 u1=mat2(.8,-.6,.6,.8)*vMapUv*.77+vec2(.37,.71);float pb=smooths
 diffuseColor*=tx;`).replace("#include <color_fragment>",`#include <color_fragment>
 ${o.datar?`{float a1=risB(gW.xz*.0113),a2=risB(gW.zx*.037),a3=${LEMAH.irit?"a2":"risB(gW.xz*.21)"};diffuseColor.rgb*=.74+.30*a1+.22*a2;`+(k==="asphalt"&&LEMAH.irit?"":k==="asphalt"?`
 float tb=smoothstep(.60,.63,a2*.55+a1*.45);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(retakB,gW.xz*.31).rgb*diffuseColor.rgb*8.2,tb*.75);
-diffuseColor.rgb*=1.-.22*smoothstep(.56,.72,a3)*smoothstep(.5,.6,a2);`:k==="grass"?`
+diffuseColor.rgb*=1.-.22*smoothstep(.56,.72,a3)*smoothstep(.5,.6,a2);
+{vec2 pu=mat2(.94,-.342,.342,.94)*gW.xz/vec2(2.9,4.6),pc=floor(pu),pf=fract(pu);float ph=fract(sin(dot(pc,vec2(41.3,289.1)))*45758.5453),pn=risB(gW.xz*1.7)*.08;
+if(ph<.19){float m=step(.12+pn,pf.x)*step(pf.x,.5+ph*2.4+pn)*step(.1+pn,pf.y)*step(pf.y,.45+ph*2.6+pn);diffuseColor.rgb*=mix(1.,ph<.12?.58:1.45,m);}}
+diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.5,1.32,1.08),smoothstep(.48,.7,a1*.55+a3*.45)*.55);`:k==="grass"?`
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.085,.05)*(tx.g*1.5),smoothstep(.59,.68,a1*.4+a3*.35+a2*.25)*.75);diffuseColor.rgb*=mix(vec3(1.),vec3(1.12,1.03,.74),smoothstep(.45,.6,a2));`:"diffuseColor.rgb*=1.-.3*smoothstep(.55,.7,a3*.6+a2*.4);")+`}
 if(uBs>.12){float gn=risB(gW.xz*.051)*.62+risB(gW.zx*.23)*.38;genB=smoothstep(.635-.08*uBs,.655-.08*uBs,gn)*smoothstep(.12,.5,uBs)*step(.7,abs(normalize(cross(dFdx(gW),dFdy(gW))).y))${k==="grass"?"*.0":""};}diffuseColor.rgb*=mix(1.,.52,uBs*.85);diffuseColor.rgb*=1.-genB*.45;`:""}`).replace("#include <roughnessmap_fragment>",`float roughnessFactor=roughness*clamp(nTx.z*${(o.kr||1).toFixed(2)},.05,1.);${o.datar?"roughnessFactor=mix(roughnessFactor,roughnessFactor*.5,uBs);roughnessFactor=mix(roughnessFactor,.035,genB);":""}`),o.datar&&(s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>",(k==="grass"?"":LANGITB)+"#include <opaque_fragment>"+(k==="grass"?`
 gl_FragColor.a = uTandaR; // tanda rumput untuk pengolah akhir: tidak memantul saat basah
