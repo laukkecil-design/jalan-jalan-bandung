@@ -12,7 +12,7 @@ vec4 tx=texture2D(map,vMapUv);nTx=texture2D(normalMap,vNormalMapUv).xyz;
 ${o.pecah?"{vec2 u1=mat2(.8,-.6,.6,.8)*vMapUv*.77+vec2(.37,.71);float pb=smoothstep(.42,.58,risB(gW.xz*.043)*.6+risB(gW.zx*.17)*.4);tx=mix(tx,texture2D(map,u1),pb);vec3 n1=texture2D(normalMap,u1).xyz;n1.xy=mat2(.8,.6,-.6,.8)*(n1.xy-.5)+.5;nTx=mix(nTx,n1,pb);}":""}
 diffuseColor*=tx;`).replace("#include <color_fragment>",`#include <color_fragment>
 ${o.datar?`{float a1=risB(gW.xz*.0113),a2=risB(gW.zx*.037),a3=${LEMAH.irit?"a2":"risB(gW.xz*.21)"};diffuseColor.rgb*=.74+.30*a1+.22*a2;`+(k==="asphalt"&&LEMAH.irit?"":k==="asphalt"?`
-float mulus=step(vColor.r,.996);diffuseColor.rgb*=mix(1.,.9/(.74+.30*a1+.22*a2),mulus);if(mulus<.5){float tb=smoothstep(.60,.63,a2*.55+a1*.45);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(retakB,gW.xz*.31).rgb*diffuseColor.rgb*8.2,tb*.75);
+float mulus=1.; /* aspal mulus di semua jalan: tanpa tambalan, retak, dan noda */diffuseColor.rgb*=mix(1.,.9/(.74+.30*a1+.22*a2),mulus);if(mulus<.5){float tb=smoothstep(.60,.63,a2*.55+a1*.45);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(retakB,gW.xz*.31).rgb*diffuseColor.rgb*8.2,tb*.75);
 diffuseColor.rgb*=1.-.22*smoothstep(.56,.72,a3)*smoothstep(.5,.6,a2);
 {vec2 pu=mat2(.94,-.342,.342,.94)*gW.xz/vec2(2.9,4.6),pc=floor(pu),pf=fract(pu);float ph=fract(sin(dot(pc,vec2(41.3,289.1)))*45758.5453),pn=risB(gW.xz*1.7)*.08;
 if(ph<.19){float m=step(.12+pn,pf.x)*step(pf.x,.5+ph*2.4+pn)*step(.1+pn,pf.y)*step(pf.y,.45+ph*2.6+pn);diffuseColor.rgb*=mix(1.,ph<.12?.58:1.45,m);}}
