@@ -12,7 +12,7 @@
   };
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
   const tulis = t => { k.textContent = t; k.hidden = !t; }, siap = () => { b.hidden = true; tulis('Tersimpan. Game ini bisa dimainkan tanpa internet.'); };
-  const cara = ios && !terpasang; b.hidden = false; b.textContent = cara ? 'Main offline di iPhone' : 'Simpan untuk main offline (±47 MB)';
+  const cara = ios && !terpasang; b.hidden = false; b.textContent = cara ? 'Main offline di iPhone' : 'Simpan untuk main offline (±48 MB)';
   navigator.serviceWorker.addEventListener('message', e => { const d = e.data || {}; if (d.j === 'maju') { b.disabled = true; tulis(`Menyimpan ${d.p} persen. Jangan tutup halaman ini dulu.`); } if (d.j === 'siap') siap(); if (d.j === 'gagal') { b.disabled = false; tulis('Belum tersimpan semua. Periksa internet atau sisa memori HP, lalu tekan lagi.'); } });
   const kirim = j => navigator.serviceWorker.ready.then(r => r.active.postMessage({ j }));
   if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => kirim('cek'));
